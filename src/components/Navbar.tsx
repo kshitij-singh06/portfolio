@@ -1,12 +1,10 @@
-import { Home, User, Zap, FolderOpen, Mail, Sun, Moon, Menu, X } from 'lucide-react';
+import { Home, User, Zap, FolderOpen, Mail, Menu, X } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { navItems } from '../data';
 import type { LucideIcon } from 'lucide-react';
 
 interface NavbarProps {
   scrolled: boolean;
-  theme: 'light' | 'dark';
-  toggleTheme: () => void;
 }
 
 const sectionIcons: Record<string, LucideIcon> = {
@@ -26,7 +24,6 @@ interface DockItem {
   id: string;
   label: string;
   icon: LucideIcon;
-  isTheme?: boolean;
 }
 
 // SVG Glass distortion filter — same filter used in the reference liquid-glass code
@@ -83,7 +80,7 @@ const GlassFilter = () => (
   </svg>
 );
 
-export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
+export default function Navbar({ scrolled }: NavbarProps) {
   const [activeSection, setActiveSection] = useState('hero');
   const [mouseX, setMouseX] = useState<number | null>(null);
   const [tooltip, setTooltip] = useState<string | null>(null);
@@ -98,12 +95,6 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
       label: item.label,
       icon: sectionIcons[item.id],
     })),
-    {
-      id: '__theme__',
-      label: theme === 'dark' ? 'Light Mode' : 'Dark Mode',
-      icon: theme === 'dark' ? Sun : Moon,
-      isTheme: true,
-    },
   ];
 
   // Track active section via IntersectionObserver
@@ -179,10 +170,7 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
     <div
       className="absolute inset-0 z-10 rounded-[24px]"
       style={{
-        background:
-          theme === 'dark'
-            ? 'rgba(255, 255, 255, 0.07)'
-            : 'rgba(20, 20, 30, 0.10)',
+        background: 'rgba(255, 255, 255, 0.07)',
       }}
     />
   );
@@ -192,10 +180,7 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
       className="absolute inset-0 z-20 rounded-[24px] pointer-events-none"
       style={{
         // No overflow:hidden here — icons must be able to grow upward past this layer
-        boxShadow:
-          theme === 'dark'
-            ? 'inset 0 1px 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(255,255,255,0.13)'
-            : 'inset 2px 2px 1px 0 rgba(255,255,255,0.55), inset -1px -1px 1px 1px rgba(255,255,255,0.35), 0 0 0 1px rgba(0,0,0,0.08)',
+        boxShadow: 'inset 0 1px 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(255,255,255,0.13)',
       }}
     />
   );
@@ -218,20 +203,12 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
             onClick={() => scrollToSection(item.id)}
             className={`text-sm tracking-wide font-medium transition-colors
               ${activeSection === item.id
-                ? 'text-cyan-500 dark:text-cyan-400'
+                ? 'text-cyan-400'
                 : 'text-foreground/70 hover:text-foreground'}`}
           >
             {item.label}
           </button>
         ))}
-        <div className="w-px h-4 bg-foreground/20" />
-        <button
-          onClick={toggleTheme}
-          className="text-foreground/70 hover:text-foreground transition-colors"
-          aria-label="Toggle theme"
-        >
-          {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-        </button>
       </div>
 
       {/* ── DESKTOP macOS LIQUID-GLASS DOCK (bottom-center, post-scroll) ── */}
@@ -240,16 +217,11 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-[24px]"
-        style={{
-          overflow: 'visible',
-        }}
         // Note: overflow:visible is inlined because Tailwind's overflow-visible
         // can be overridden by child glass layers using overflow:hidden
         style={{
-          boxShadow:
-            theme === 'dark'
-              ? '0 8px 32px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3)'
-              : '0 8px 32px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.10)',
+          overflow: 'visible',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3)',
           transition:
             'opacity 0.5s cubic-bezier(0.175,0.885,0.32,2.2), transform 0.5s cubic-bezier(0.175,0.885,0.32,2.2)',
           opacity: scrolled ? 1 : 0,
@@ -275,9 +247,8 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
         >
           {dockItems.map((item, i) => {
             const Icon = item.icon;
-            const isActive = !item.isTheme && activeSection === item.id;
+            const isActive = activeSection === item.id;
             const size = getItemSize(i);
-            const isSeparatorBefore = i === dockItems.length - 1;
 
             return (
               <div
@@ -296,9 +267,7 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
                     className={`absolute left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-xl
                       border text-xs font-medium whitespace-nowrap shadow-xl backdrop-blur-sm
                       pointer-events-none animate-in fade-in slide-in-from-bottom-1 duration-150
-                      ${theme === 'dark'
-                        ? 'bg-white/10 border-white/15 text-white'
-                        : 'bg-black/10 border-black/10 text-black/80'}`}
+                      bg-white/10 border-white/15 text-white`}
                     style={{
                       bottom: `calc(${getItemSize(i)}px + 2px)`,
                       zIndex: 50,
@@ -308,20 +277,9 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
                   </div>
                 )}
 
-                {/* Separator before theme toggle */}
-                {isSeparatorBefore && (
-                  <div
-                    className={`absolute -left-1.5 top-1/2 -translate-y-1/2 w-px h-8
-                      ${theme === 'dark' ? 'bg-white/15' : 'bg-black/10'}`}
-                  />
-                )}
-
                 <button
                   ref={el => { itemRefs.current[i] = el; }}
-                  onClick={() => {
-                    if (item.isTheme) toggleTheme();
-                    else scrollToSection(item.id);
-                  }}
+                  onClick={() => scrollToSection(item.id)}
                   onMouseEnter={() => setTooltip(item.id)}
                   onMouseLeave={() => setTooltip(null)}
                   aria-label={item.label}
@@ -344,9 +302,7 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
                     className={`shrink-0 relative z-30 transition-colors duration-200
                       ${isActive
                         ? 'text-[#35D4FF] drop-shadow-[0_0_8px_rgba(53,212,255,0.6)]'
-                        : theme === 'dark'
-                          ? 'text-[#C7CEDB] group-hover:text-white'
-                          : 'text-black/55 group-hover:text-black/90'}`}
+                        : 'text-[#C7CEDB] group-hover:text-white'}`}
                     style={{ width: size * 0.44, height: size * 0.44 }}
                   />
 
@@ -370,23 +326,12 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
         className={`md:hidden fixed top-0 left-0 right-0 z-50 transition-all duration-300
           ${scrolled ? 'border-b border-border/40' : 'border-transparent'}`}
         style={{
-          background: scrolled
-            ? theme === 'dark'
-              ? 'rgba(3,7,18,0.75)'
-              : 'rgba(255,255,255,0.65)'
-            : 'transparent',
+          background: scrolled ? 'rgba(3,7,18,0.75)' : 'transparent',
           backdropFilter: scrolled ? 'blur(16px)' : 'none',
         }}
       >
         <div className="flex items-center justify-end px-4 h-14">
           <div className="flex items-center gap-1">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl text-muted-foreground hover:text-foreground
-                hover:bg-white/10 transition-colors"
-            >
-              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-xl text-muted-foreground hover:text-foreground
@@ -416,10 +361,7 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
             overflow-hidden transition-all duration-300 origin-top
             ${mobileMenuOpen ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-95'}`}
           style={{
-            boxShadow:
-              theme === 'dark'
-                ? '0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.10)'
-                : '0 8px 32px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.07)',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.10)',
           }}
         >
           {/* Glass layers for mobile dropdown */}
@@ -427,19 +369,13 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
             className="absolute inset-0 z-0"
             style={{
               backdropFilter: 'blur(20px)',
-              background:
-                theme === 'dark'
-                  ? 'rgba(3,7,18,0.80)'
-                  : 'rgba(255,255,255,0.70)',
+              background: 'rgba(3,7,18,0.80)',
             }}
           />
           <div
             className="absolute inset-0 z-10 pointer-events-none"
             style={{
-              boxShadow:
-                theme === 'dark'
-                  ? 'inset 0 1px 1px rgba(255,255,255,0.08)'
-                  : 'inset 0 1px 1px rgba(255,255,255,0.7)',
+              boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.08)',
             }}
           />
 
@@ -454,9 +390,7 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
                   className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium
                     transition-all duration-200 flex items-center gap-3
                     ${isActive
-                      ? theme === 'dark'
-                        ? 'bg-white/8 text-white border border-white/10'
-                        : 'bg-black/5 text-black border border-black/8'
+                      ? 'bg-white/8 text-white border border-white/10'
                       : 'text-muted-foreground hover:text-foreground hover:bg-white/6'}`}
                 >
                   <span
@@ -470,7 +404,7 @@ export default function Navbar({ scrolled, theme, toggleTheme }: NavbarProps) {
                       size={15}
                       className={
                         isActive
-                          ? 'text-cyan-500 dark:text-cyan-400'
+                          ? 'text-cyan-400'
                           : 'text-muted-foreground'
                       }
                     />

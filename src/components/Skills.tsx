@@ -91,7 +91,7 @@ const SkillChip = ({ skill, accentColor }: { skill: string; accentColor?: string
           className={`w-5 h-5 object-contain shrink-0 ${needsInvert ? 'dark:invert dark:brightness-75' : ''}`}
         />
       ) : (
-        <div className="w-5 h-5 rounded flex items-center justify-center bg-cyan-500/20 text-cyan-400 text-[10px] font-bold shrink-0">
+        <div className="w-5 h-5 rounded flex items-center justify-center bg-indigo-100 dark:bg-cyan-500/20 text-indigo-700 dark:text-cyan-400 text-[10px] font-bold shrink-0">
           {skill.slice(0, 2).toUpperCase()}
         </div>
       )}
@@ -162,7 +162,7 @@ const SkillsCard = ({ section }: { section: SkillSection }) => {
     >
       <div className="flex items-start justify-between gap-4 relative z-10">
         <div>
-          <h3 className="text-xl sm:text-2xl font-bold leading-tight text-cyan-600 dark:text-cyan-400">
+          <h3 className="text-xl sm:text-2xl font-bold leading-tight text-indigo-700 dark:text-cyan-400">
             {section.title}
           </h3>
         </div>
@@ -259,9 +259,9 @@ export default function Skills() {
 
         <div ref={headingRef} className="text-center mb-12 sm:mb-16">
           <h2 className="text-4xl sm:text-5xl lg:text-7xl font-bold text-foreground mb-4 sm:mb-6">
-            Technical <span className="text-cyan-500 dark:text-cyan-400">Skills</span>
+            Technical <span className="text-indigo-700 dark:text-cyan-400">Skills</span>
           </h2>
-          <div className="w-20 sm:w-24 h-1 bg-cyan-500 mx-auto mb-4 sm:mb-6" />
+          <div className="w-20 sm:w-24 h-1 bg-indigo-600 dark:bg-cyan-500 mx-auto mb-4 sm:mb-6" />
           <p className="text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base lg:text-lg mb-8">
             Technologies and tools I use to bring ideas to life
           </p>

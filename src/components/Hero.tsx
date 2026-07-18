@@ -14,9 +14,7 @@ export default function Hero() {
   const buttonsRef = useRef<HTMLDivElement>(null);
   const socialsRef = useRef<HTMLDivElement>(null);
 
-  // Typewriter effect state
   const [displayedTitle, setDisplayedTitle] = useState('');
-  const [showCursor, setShowCursor] = useState(true);
 
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
@@ -81,7 +79,6 @@ export default function Hero() {
     const title = personalInfo.title;
     let currentIndex = 0;
 
-    // Start typing after a delay (after other animations)
     const startDelay = setTimeout(() => {
       const typingInterval = setInterval(() => {
         if (currentIndex <= title.length) {
@@ -90,19 +87,13 @@ export default function Hero() {
         } else {
           clearInterval(typingInterval);
         }
-      }, 80); // Speed of typing
+      }, 80);
 
       return () => clearInterval(typingInterval);
-    }, 1500); // Delay before starting
-
-    // Cursor blink effect
-    const cursorInterval = setInterval(() => {
-      setShowCursor(prev => !prev);
-    }, 530);
+    }, 1500);
 
     return () => {
       clearTimeout(startDelay);
-      clearInterval(cursorInterval);
     };
   }, []);
 
@@ -112,23 +103,24 @@ export default function Hero() {
       ref={containerRef}
       className="min-h-screen flex items-center justify-center px-6 sm:px-10 lg:px-16 pt-16 pb-8 relative overflow-hidden bg-background"
     >
-      <div className="absolute inset-0 pointer-events-none opacity-30 dark:opacity-55">
-        <SmokeBackground smokeColor="#3b82f6" className="w-full h-full block" />
+      <style>{`@keyframes heroCursorBlink { 0%,100%{opacity:1} 50%{opacity:0} }`}</style>
+      <div className="absolute inset-0 pointer-events-none opacity-60 dark:opacity-55">
+        <SmokeBackground smokeColor="#6d28d9" className="w-full h-full block" />
       </div>
 
       {/* Dark mode: Reverted to original background layout */}
       <div className="absolute inset-0 hidden dark:block bg-gradient-to-br from-background/80 via-background/65 to-background/75 pointer-events-none" />
       
-      {/* Light mode: Clean background with subtle blue gradient */}
-      <div className="absolute inset-0 dark:hidden bg-background/70 pointer-events-none" />
-      <div className="absolute inset-0 dark:hidden bg-gradient-to-br from-blue-50/40 via-transparent to-cyan-50/40 pointer-events-none mix-blend-overlay" />
+      {/* Light mode: warm off-white background, subtle neutral overlay */}
+      <div className="absolute inset-0 dark:hidden bg-background/80 pointer-events-none" />
+      <div className="absolute inset-0 dark:hidden bg-gradient-to-br from-white/60 via-transparent to-sky-50/20 pointer-events-none" />
 
       <div className="max-w-[1100px] mx-auto w-full relative z-10 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
         {/* Left Side: Text Content */}
         <div className="flex flex-col items-center lg:items-start text-center lg:text-left order-2 lg:order-1">
           <h1
             ref={titleRef}
-            className="text-5xl sm:text-6xl lg:text-7xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-600 dark:from-cyan-400 dark:to-blue-500 mb-6 drop-shadow-sm leading-[1.2] pb-2 transition-all duration-700 ease-out"
+            className="text-5xl sm:text-6xl lg:text-7xl font-bold text-indigo-700 dark:text-cyan-400 mb-6 leading-[1.2] pb-2 transition-all duration-700 ease-out"
           >
             {personalInfo.name}
           </h1>
@@ -138,9 +130,10 @@ export default function Hero() {
             className="inline-flex items-center px-4 py-1.5 rounded-full border border-border bg-muted/30 text-muted-foreground text-sm font-medium backdrop-blur-sm mb-4 justify-center lg:justify-start"
           >
             {displayedTitle}
-            <span
-              className={`ml-0.5 w-0.5 h-4 bg-cyan-400 ${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}
-            />
+          <span
+            className="ml-0.5 inline-block w-0.5 h-4 bg-cyan-400"
+            style={{ animation: 'heroCursorBlink 1.06s step-end infinite' }}
+          />
           </span>
 
           <p
@@ -158,7 +151,7 @@ export default function Hero() {
             {/* PRIMARY */}
             <Button
               onClick={() => scrollToSection('projects')}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 px-7 py-5 text-sm font-semibold rounded-full transition-all hover:scale-105 shadow-lg shadow-primary/20"
+              className="bg-indigo-600 dark:bg-cyan-500 text-white hover:bg-indigo-500 dark:hover:bg-cyan-400 px-7 py-5 text-sm font-semibold rounded-full transition-all hover:scale-105 shadow-lg shadow-indigo-500/20 dark:shadow-cyan-500/25 border-0"
             >
               <FolderOpen className="w-4 h-4 mr-2" />
               View Work
@@ -207,6 +200,9 @@ export default function Hero() {
                   src="/profile.webp"
                   alt={personalInfo.name}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  fetchpriority="high"
+                  loading="eager"
+                  decoding="async"
                   onError={(e) => {
                     e.currentTarget.src = 'https://placehold.co/600x400';
                   }}

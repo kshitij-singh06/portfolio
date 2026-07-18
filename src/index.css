@@ -5,364 +5,46 @@
 @tailwind utilities;
 
 @layer utilities {
-  /* ... previous animations ... */
-  .animate-fadeIn {
-    animation: fadeIn 0.3s ease-in;
+
+  /* Project modal scrollbar */
+  .project-modal-scroll::-webkit-scrollbar {
+    width: 5px;
   }
 
-  .animate-fadeInUp {
-    animation: fadeInUp 0.8s ease-out forwards;
-    opacity: 0;
+  .project-modal-scroll::-webkit-scrollbar-track {
+    background: transparent;
   }
 
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
+  .project-modal-scroll::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.15);
+    border-radius: 10px;
   }
 
-  .animate-float-delayed {
-    animation: float 8s ease-in-out infinite 2s;
+  .project-modal-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.3);
   }
 
-  .animate-float-slow {
-    animation: float 10s ease-in-out infinite 1s;
-  }
-
-  .animate-gradient {
-    animation: gradient 3s ease-in-out infinite;
-  }
-
-  .animate-spin-slow {
-    animation: spin 8s linear infinite;
-  }
-
-  .animate-pulse-glow {
-    animation: pulseGlow 2s ease-in-out infinite;
-  }
-
-  .animate-shimmer {
-    animation: shimmer 2s linear infinite;
-    background-size: 200% 100%;
-  }
-
-  .animate-typewriter {
-    overflow: hidden;
-    border-right: 3px solid #3b82f6;
-    white-space: nowrap;
-    animation: typing 3s steps(20, end), blink 0.75s step-end infinite;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-  }
-
-  .animate-slide-in-left {
-    animation: slideInLeft 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  }
-
-  .animate-slide-in-right {
-    animation: slideInRight 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  }
-
-  .animate-bounce-in {
-    animation: bounceIn 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
-  }
-
-  .animate-rotate-gradient {
-    animation: rotateGradient 3s linear infinite;
-  }
-
-  .animate-morph {
-    animation: morph 8s ease-in-out infinite;
-  }
-
-  .animate-glow {
-    animation: glow 2s ease-in-out infinite alternate;
-  }
-
-  .animation-delay-100 {
-    animation-delay: 0.1s;
-  }
-
-  .animation-delay-200 {
-    animation-delay: 0.2s;
-  }
-
-  .animation-delay-300 {
-    animation-delay: 0.3s;
-  }
-
-  .animation-delay-400 {
-    animation-delay: 0.4s;
-  }
-
-  .animation-delay-500 {
-    animation-delay: 0.5s;
-  }
-
-  .animation-delay-600 {
-    animation-delay: 0.6s;
-  }
-
-  .animation-delay-700 {
-    animation-delay: 0.7s;
-  }
-
-  .animation-delay-800 {
-    animation-delay: 0.8s;
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes float {
-
-    0%,
-    100% {
-      transform: translateY(0) translateX(0) rotate(0deg);
-    }
-
-    25% {
-      transform: translateY(-20px) translateX(10px) rotate(5deg);
-    }
-
-    50% {
-      transform: translateY(-10px) translateX(-10px) rotate(-5deg);
-    }
-
-    75% {
-      transform: translateY(-25px) translateX(5px) rotate(3deg);
-    }
-  }
-
-  @keyframes gradient {
-
-    0%,
-    100% {
-      background-position: 0% 50%;
-    }
-
-    50% {
-      background-position: 100% 50%;
-    }
-  }
-
-  @keyframes spin {
-    from {
-      transform: rotate(0deg);
-    }
-
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes pulseGlow {
-
-    0%,
-    100% {
-      box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(59, 130, 246, 0.3), 0 0 60px rgba(59, 130, 246, 0.1);
-    }
-
-    50% {
-      box-shadow: 0 0 30px rgba(59, 130, 246, 0.8), 0 0 60px rgba(59, 130, 246, 0.5), 0 0 90px rgba(59, 130, 246, 0.3);
-    }
-  }
-
-  @keyframes shimmer {
+  /* Used via inline animation strings in Projects.tsx */
+  @keyframes kenBurns {
     0% {
-      background-position: -200% 0;
-    }
-
-    100% {
-      background-position: 200% 0;
-    }
-  }
-
-  @keyframes typing {
-    from {
-      width: 0;
-    }
-
-    to {
-      width: 100%;
-    }
-  }
-
-  @keyframes blink {
-    50% {
-      border-color: transparent;
-    }
-  }
-
-  @keyframes scaleIn {
-    from {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-
-    to {
-      opacity: 1;
       transform: scale(1);
     }
-  }
-
-  @keyframes slideInLeft {
-    from {
-      opacity: 0;
-      transform: translateX(-100px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  @keyframes slideInRight {
-    from {
-      opacity: 0;
-      transform: translateX(100px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  @keyframes bounceIn {
-    0% {
-      opacity: 0;
-      transform: scale(0.3);
-    }
-
-    50% {
-      transform: scale(1.1);
-    }
-
-    70% {
-      transform: scale(0.9);
-    }
 
     100% {
-      opacity: 1;
-      transform: scale(1);
+      transform: scale(1.06);
     }
   }
 
-  @keyframes rotateGradient {
-    0% {
-      transform: rotate(0deg);
-    }
-
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes morph {
+  @keyframes terminalBlink {
 
     0%,
     100% {
-      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-    }
-
-    25% {
-      border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
-    }
-
-    50% {
-      border-radius: 50% 60% 30% 60% / 30% 60% 70% 40%;
-    }
-
-    75% {
-      border-radius: 60% 40% 60% 30% / 70% 30% 50% 60%;
-    }
-  }
-
-  @keyframes glow {
-    from {
-      text-shadow: 0 0 10px rgba(59, 130, 246, 0.5), 0 0 20px rgba(59, 130, 246, 0.3), 0 0 30px rgba(59, 130, 246, 0.2);
-    }
-
-    to {
-      text-shadow: 0 0 20px rgba(59, 130, 246, 0.8), 0 0 40px rgba(59, 130, 246, 0.5), 0 0 60px rgba(59, 130, 246, 0.3);
-    }
-  }
-
-  /* Particle animation for background */
-  @keyframes particle {
-    0% {
-      transform: translateY(0) rotate(0deg);
       opacity: 1;
     }
 
-    100% {
-      transform: translateY(-1000px) rotate(720deg);
-      opacity: 0;
+    50% {
+      opacity: 0.3;
     }
-  }
-
-  .particle {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    background: linear-gradient(135deg, #3b82f6, #06b6d4);
-    border-radius: 50%;
-    animation: particle 15s linear infinite;
-  }
-
-  /* Glassmorphism */
-  .glass {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  /* Neon text effect */
-  .neon-text {
-    text-shadow:
-      0 0 5px #fff,
-      0 0 10px #fff,
-      0 0 20px #3b82f6,
-      0 0 40px #3b82f6,
-      0 0 80px #3b82f6;
-  }
-
-  .perspective-1000 {
-    perspective: 1000px;
-  }
-
-  .preserve-3d {
-    transform-style: preserve-3d;
-  }
-
-  /* Smooth scroll snap for sections */
-  .snap-y {
-    scroll-snap-type: y mandatory;
-  }
-
-  .snap-start {
-    scroll-snap-align: start;
   }
 }
 
@@ -386,7 +68,7 @@ body {
 
 /* Selection styling */
 ::selection {
-  background: hsl(15, 54%, 49%, 0.25);
+  background: rgba(6, 182, 212, 0.25);
   color: hsl(var(--foreground));
 }
 
@@ -413,82 +95,47 @@ body {
 
 @layer base {
   :root {
-    /* Analog Film Lab theme — warm, muted, vintage aesthetic */
-    --background: 38 46% 90%;
-    --foreground: 139 21% 16%;
+    /* Dark mode — deep navy base, cyan primary, distinct surface layers */
+    --background: 224 71% 4%;
+    --foreground: 213 31% 91%;
 
-    /* Card: slightly warmer bone with subtle depth */
-    --card: 38 30% 93%;
-    --card-foreground: 139 21% 16%;
+    /* Card: slightly lighter than background for depth */
+    --card: 222 60% 7%;
+    --card-foreground: 213 31% 91%;
 
-    --popover: 38 30% 93%;
-    --popover-foreground: 139 21% 16%;
+    --popover: 222 60% 7%;
+    --popover-foreground: 213 31% 91%;
 
-    /* Primary: Rust accent — earthy and warm, light text on rust */
-    --primary: 4 54% 49%;
-    --primary-foreground: 38 46% 90%;
+    /* Primary: Cyan — matches the cyan-400/500 accent identity */
+    --primary: 190 95% 45%;
+    --primary-foreground: 220 40% 8%;
 
-    /* Secondary: Warm gray for subtle elements, dark text */
-    --secondary: 30 21% 85%;
-    --secondary-foreground: 30 21% 16%;
+    /* Secondary: Elevated surface — noticeably lighter than card */
+    --secondary: 217 33% 14%;
+    --secondary-foreground: 213 31% 85%;
 
-    /* Muted: Light bone tones, medium-dark text for secondary content */
-    --muted: 38 20% 85%;
-    --muted-foreground: 30 21% 40%;
+    /* Muted: Mid-level surface for chips, badges, inactive states */
+    --muted: 220 28% 11%;
+    --muted-foreground: 215 20% 55%;
 
-    /* Accent: Moss green for secondary highlight, light text on moss */
-    --accent: 78 24% 39%;
-    --accent-foreground: 38 46% 90%;
+    /* Accent: Tinted highlight surface — visually distinct from muted */
+    --accent: 210 50% 16%;
+    --accent-foreground: 190 95% 75%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 100%;
-
-    /* Border: Subtle rust/graphite */
-    --border: 30 20% 80%;
-    --input: 30 20% 80%;
-    --ring: 4 54% 49%;
-
-    --chart-1: 4 54% 49%;
-    --chart-2: 78 24% 39%;
-    --chart-3: 139 21% 16%;
-    --chart-4: 38 46% 90%;
-    --chart-5: 30 21% 16%;
-    --radius: 0.5rem;
-
-    /* Base Experiment Theme Vars */
-    --bg-gradient-from: 241 232 217;
-    --bg-gradient-to: 194 68 58;
-    --accent-primary: 32 48 37;
-    --accent-secondary: 48 40 32;
-    --accent-tertiary: 194 68 58;
-    --accent-quaternary: 108 122 75;
-  }
-
-  .dark {
-    --background: 224 71.4% 4.1%;
-    --foreground: 210 20% 98%;
-    --card: 224 71.4% 4.1%;
-    --card-foreground: 210 20% 98%;
-    --popover: 224 71.4% 4.1%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 210 20% 98%;
-    --primary-foreground: 220.9 39.3% 11%;
-    --secondary: 215 27.9% 16.9%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 217.9 10.6% 64.9%;
-    --accent: 215 27.9% 16.9%;
-    --accent-foreground: 210 20% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 20% 98%;
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 216 12.2% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
+
+    /* Border: Subtle but visible, cooler than before */
+    --border: 217 28% 17%;
+    --input: 217 28% 17%;
+    --ring: 190 95% 45%;
+
+    --chart-1: 190 95% 45%;
+    --chart-2: 217 91% 60%;
+    --chart-3: 142 76% 36%;
     --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --chart-5: 34 90% 54%;
+    --radius: 0.5rem;
   }
 }
 

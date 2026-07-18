@@ -1,95 +1,65 @@
-import { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Hero from './components/Hero';
-import About from './components/About';
-import Skills from './components/Skills';
-import Projects from './components/Projects';
-import Contact from './components/Contact';
 import Navbar from './components/Navbar';
+
+// Lazy-load the initial paint
+const About = lazy(() => import('./components/About'));
+const Projects = lazy(() => import('./components/Projects'));
+const Skills = lazy(() => import('./components/Skills'));
+const Contact = lazy(() => import('./components/Contact'));
 
 function MainPage() {
   const [scrolled, setScrolled] = useState(false);
+  const ticking = useRef(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+      if (ticking.current) return;
+      ticking.current = true;
+      requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 50);
+        ticking.current = false;
+      });
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme;
-      return 'dark';
-    }
-    return 'dark';
-  });
-
-  useEffect(() => {
-    const root = window.document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    localStorage.setItem('theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
-  };
-
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 1, delay: 0.2 }}
-      className="min-h-screen bg-background text-foreground font-sans selection:bg-cyan-500/30"
-    >
-      <Navbar scrolled={scrolled} theme={theme} toggleTheme={toggleTheme} />
+    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-cyan-500/30">
+      <Navbar scrolled={scrolled} />
       <Hero />
-      <About />
-      <Projects />
-      <Skills />
-      <Contact />
+      <Suspense fallback={null}>
+        <About />
+        <Projects />
+        <Skills />
+        <Contact />
+      </Suspense>
       <Analytics />
-    </motion.div>
+    </div>
   );
 }
 
 function App() {
   const [loading, setLoading] = useState(true);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme;
-      return 'dark';
-    }
-    return 'dark';
-  });
 
+  // Always enforce dark mode
   useEffect(() => {
-    const root = window.document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    localStorage.setItem('theme', theme);
-  }, [theme]);
+    window.document.documentElement.classList.add('dark');
+    localStorage.setItem('theme', 'dark');
+  }, []);
 
-  // Page loader slightly longer so the animation fully completes
+  // Page loader — reduced to 1.5s to match animation
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 2000);
+    const timer = setTimeout(() => setLoading(false), 1500);
     return () => clearTimeout(timer);
   }, []);
 
   return (
     <>
+      {/* Loader overlay — rendered on top of content, not blocking it */}
       <AnimatePresence mode="wait">
         {loading && (
           <motion.div
@@ -149,7 +119,7 @@ function App() {
                   className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-cyan-500 to-blue-500"
                   initial={{ width: "0%" }}
                   animate={{ width: "100%" }}
-                  transition={{ duration: 1.8, ease: "circInOut" }}
+                  transition={{ duration: 1.3, ease: "circInOut" }}
                 />
               </div>
             </div>
@@ -157,13 +127,8 @@ function App() {
         )}
       </AnimatePresence>
 
-      {!loading && (
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<MainPage />} />
-          </Routes>
-        </BrowserRouter>
-      )}
+      {/* Main content renders immediately — loader is just an overlay */}
+      <MainPage />
     </>
   );
 }

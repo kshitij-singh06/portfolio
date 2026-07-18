@@ -10,7 +10,19 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  optimizeDeps: {
-    exclude: ['lucide-react'],
+  build: {
+    // Ensure esbuild minification (default, but explicit for clarity)
+    minify: 'esbuild',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Split animation libs into separate chunks — loaded after critical content
+          'vendor-gsap': ['gsap'],
+          'vendor-framer': ['framer-motion'],
+          // React core in its own chunk for long-term caching
+          'vendor-react': ['react', 'react-dom'],
+        },
+      },
+    },
   },
 });

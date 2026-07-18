@@ -6,7 +6,7 @@ export const personalInfo = {
     description: "Building scalable web applications and exploring the world of machine learning. Passionate about clean code, data-driven solutions, and elegant architecture.",
     email: "kshitij.tech06@gmail.com",
     location: "Bengaluru, Karnataka",
-    resume: "https://ubhgkplrqnklhwucilmu.supabase.co/storage/v1/object/public/portfolio-asset/kshitij_resume.pdf"
+    resume: "https://drive.google.com/file/d/1lFNwJLouQ8Ja2cfvj7-Ss8VgmOwBXbN4/view?usp=sharing"
 };
 
 export const socialLinks = [
@@ -69,7 +69,7 @@ export const projects = [
         github: 'https://github.com/kshitij-singh06/NetScope',
         liveDemo: 'https://kshitij-singh06.github.io/NetScope',
         featured: false,
-        image: 'https://placehold.co/800x450/0f172a/38bdf8?text=NetScope'
+        image: '/netscope.webp'
     },
     {
         title: 'Full-Stack E-Commerce Platform',
@@ -82,6 +82,7 @@ export const projects = [
         featured: false,
         image: 'https://placehold.co/800x450/0f172a/818cf8?text=E-Commerce'
     },
+
     {
         title: 'Secure Data Wiping & Verification System',
         shortDescription: 'Cross-platform desktop app for secure, DoD-compliant hard drive erasure.',
@@ -112,7 +113,7 @@ export const projects = [
         github: 'https://github.com/kshitij-singh06/Customer-Intelligence-System',
         liveDemo: 'https://customer-intelligence-system.streamlit.app',
         featured: false,
-        image: 'https://placehold.co/800x450/0f172a/c084fc?text=Customer+Intel'
+        image: '/customerintel.webp'
     },
 
     {
@@ -137,6 +138,18 @@ export const projects = [
         featured: false,
         image: 'https://placehold.co/800x450/0f172a/fb923c?text=URL+Shortener'
     },
+    {
+        title: 'TruthScan – AI Misinformation Detector',
+        shortDescription: 'Chrome extension with in-browser ONNX inference to detect AI-generated text, fake news, and fact-check claims — offline-capable.',
+        description:
+            'AI-powered misinformation detection Chrome extension that runs two quantized RoBERTa transformer models entirely in-browser via ONNX Runtime Web (WASM). Features a custom BPE tokenizer built from scratch in TypeScript, a multi-signal weighted fusion engine combining ONNX scores, Google Fact Check API, domain credibility, and LLM verification. The optional Node.js API backend adds fact-checking pipelines, content summarization, Q&A, sentiment analysis, and AI-generated image detection.',
+        tags: ['React', 'TypeScript', 'ONNX Runtime Web', 'Node.js', 'Chrome Extension', 'RoBERTa', 'Vite'],
+        github: 'https://github.com/kshitij-singh06/TruthScan',
+        featured: true,
+        image: '/truthscan.webp',
+        imageFit: 'contain',
+        imageBg: '#0b0c14'
+    }
 ];
 
 export const floatingIcons = [
@@ -147,3 +160,5 @@ export const floatingIcons = [
     { Icon: Cloud, bottom: '20%', right: '20%', delay: 0.5, size: 26 },  // AWS/Cloud
     { Icon: Terminal, top: '40%', left: '5%', delay: 2.5, size: 22 },    // Terminal/CLI
 ];
+
+export * from './projectDetails';

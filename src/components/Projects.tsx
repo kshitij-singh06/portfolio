@@ -3,13 +3,15 @@ import {
   useEffect,
   useState,
   useCallback,
+  memo,
   CSSProperties,
 } from 'react';
-import { Github, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Github, ExternalLink, ChevronLeft, ChevronRight, ChevronDown, X, Bug, Terminal, Cpu, Layers, Zap, Rocket } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { projects } from '../data';
+import { projects, projectDetails, ArchLayer } from '../data';
 import { AnimatedText } from './ui/AnimatedText';
+import { motion, AnimatePresence } from 'framer-motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,14 +38,20 @@ function sampleDominantColor(src: string): Promise<RGB> {
         const { data } = ctx.getImageData(0, 0, SIZE, SIZE);
         let r = 0, g = 0, b = 0, count = 0;
         for (let i = 0; i < data.length; i += 4) {
-          const brightness = data[i] + data[i + 1] + data[i + 2];
-          // Skip near-black pixels (background) and near-white
-          if (brightness > 80 && brightness < 720) {
-            r += data[i];
-            g += data[i + 1];
-            b += data[i + 2];
-            count++;
-          }
+          const pr = data[i], pg = data[i + 1], pb = data[i + 2];
+          const brightness = pr + pg + pb;
+          // Skip near-black pixels (background)
+          if (brightness < 80) continue;
+          // Skip near-white pixels (bright content like NetScope)
+          if (brightness > 600) continue;
+          // Skip near-grey / desaturated pixels (min channel close to max)
+          const maxC = Math.max(pr, pg, pb);
+          const minC = Math.min(pr, pg, pb);
+          if (maxC - minC < 30) continue; // not colourful enough
+          r += pr;
+          g += pg;
+          b += pb;
+          count++;
         }
         if (count === 0) return resolve(fallback);
         resolve({
@@ -59,6 +67,7 @@ function sampleDominantColor(src: string): Promise<RGB> {
     img.src = src;
   });
 }
+
 
 const rgbStr = (c: RGB) => `${c.r},${c.g},${c.b}`;
 
@@ -89,7 +98,7 @@ function getTransform(offset: number, cardW: number) {
 }
 
 // ─── CarouselCard ──────────────────────────────────────────────────────────────
-const CarouselCard = ({
+const CarouselCard = memo(({
   project, offset, cardW, glowColor, onClick,
 }: {
   project: Project;
@@ -100,6 +109,7 @@ const CarouselCard = ({
 }) => {
   const { tx, tz, ry, scale, opacity, zIndex, blur } = getTransform(offset, cardW);
   const isActive = offset === 0;
+  const isNetScope = project.title.includes('NetScope');
   const [hovered, setHovered] = useState(false);
   const hoverScale = isActive && hovered ? 1.025 : scale;
   const gc = rgbStr(glowColor);
@@ -110,30 +120,35 @@ const CarouselCard = ({
     left: '50%',
     top: '50%',
     marginLeft: `-${cardW / 2}px`,
-    marginTop: '-240px',
-    transform: `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${hoverScale})`,
+    transform: `translateX(${tx}px) translateY(-50%) translateZ(${tz}px) rotateY(${ry}deg) scale(${hoverScale})`,
     opacity,
     zIndex,
     filter: blur > 0 ? `blur(${blur}px)` : 'none',
     transition:
       'transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease, filter 0.5s ease',
     cursor: isActive ? 'default' : 'pointer',
-    willChange: 'transform, opacity, filter',
+    backfaceVisibility: 'hidden',
+    WebkitBackfaceVisibility: 'hidden',
+    transformStyle: 'preserve-3d',
+    willChange: 'transform',
   };
 
   const cardStyle: CSSProperties = {
     borderRadius: '20px',
     overflow: 'hidden',
-    background: isActive ? 'rgba(8, 8, 18, 0.9)' : 'rgb(8, 8, 18)',
+    background: 'hsl(var(--card))',
     backdropFilter: isActive ? 'blur(24px)' : 'none',
     WebkitBackdropFilter: isActive ? 'blur(24px)' : 'none',
     border: isActive
-      ? `1.5px solid rgba(${gc}, 0.7)`
-      : '1.5px solid rgba(148,163,184,0.1)',
+      ? `1.5px solid rgba(${isNetScope ? '148,163,184' : gc}, ${isNetScope ? '0.2' : '0.7'})`
+      : '1.5px solid hsl(var(--border))',
     boxShadow: isActive
-      ? `0 0 0 1px rgba(${gc},0.1), 0 20px 60px rgba(0,0,0,0.6), 0 0 80px rgba(${gc},0.35), 0 0 160px rgba(${gc},0.15)`
-      : '0 12px 40px rgba(0,0,0,0.5)',
+      ? (isNetScope ? '0 20px 60px rgba(0,0,0,0.5)' : `0 0 0 1px rgba(${gc},0.1), 0 20px 60px rgba(0,0,0,0.18), 0 0 80px rgba(${gc},0.25), 0 0 160px rgba(${gc},0.1)`)
+      : '0 4px 24px rgba(0,0,0,0.08)',
     transition: 'border-color 0.8s ease, box-shadow 0.8s ease',
+    backfaceVisibility: 'hidden',
+    WebkitBackfaceVisibility: 'hidden',
+    transformStyle: 'preserve-3d',
   };
 
   return (
@@ -149,36 +164,21 @@ const CarouselCard = ({
           style={{
             height: '3px',
             background: isActive
-              ? `linear-gradient(90deg, rgba(${gc},0.9), rgba(${gc},0.5))`
+              ? `linear-gradient(90deg, rgba(${isNetScope ? '148,163,184' : gc},0.9), rgba(${isNetScope ? '148,163,184' : gc},0.5))`
               : 'rgba(148,163,184,0.12)',
             transition: 'background 0.8s ease, opacity 0.5s ease',
           }}
         />
 
-        {/* Shine sweep */}
-        {isActive && (
-          <div
-            style={{
-              position: 'absolute',
-              top: 0, left: '-75%',
-              width: '50%', height: '100%',
-              background: 'linear-gradient(120deg, transparent, rgba(255,255,255,0.06), transparent)',
-              transform: 'skewX(-20deg)',
-              animation: 'shineSweep 4s ease-in-out infinite',
-              pointerEvents: 'none',
-              zIndex: 5,
-            }}
-          />
-        )}
 
         {/* Thumbnail */}
-        <div style={{ position: 'relative', overflow: 'hidden', aspectRatio: '16/9' }}>
+        <div style={{ position: 'relative', overflow: 'hidden', aspectRatio: '16/9', background: (project as any).imageBg ?? 'transparent' }}>
           <img
             src={project.image}
             alt={project.title}
-            crossOrigin="anonymous"
             style={{
-              width: '100%', height: '100%', objectFit: 'cover', display: 'block',
+              width: '100%', height: '100%', objectFit: (project as any).imageFit ?? 'cover', display: 'block',
+              objectPosition: 'center',
               transform: isActive && hovered ? 'scale(1.06)' : 'scale(1)',
               transition: 'transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
             }}
@@ -187,11 +187,11 @@ const CarouselCard = ({
           <div
             style={{
               position: 'absolute', inset: 0,
-              background: 'linear-gradient(to bottom, transparent 35%, rgba(8,8,18,0.92) 100%)',
+              background: 'linear-gradient(to bottom, transparent 35%, hsl(var(--card)) 100%)',
             }}
           />
           {/* Color-tinted vignette overlay (active only) */}
-          {isActive && (
+          {isActive && !isNetScope && (
             <div
               style={{
                 position: 'absolute', inset: 0,
@@ -226,7 +226,7 @@ const CarouselCard = ({
           <h3
             style={{
               fontSize: '1.05rem', fontWeight: 700,
-              color: isActive ? '#e2e8f0' : '#94a3b8',
+              color: isActive ? 'hsl(var(--card-foreground))' : 'hsl(var(--muted-foreground))',
               marginBottom: '10px', lineHeight: 1.3,
               letterSpacing: '-0.015em', transition: 'color 0.4s ease',
               display: '-webkit-box', WebkitLineClamp: 2,
@@ -237,7 +237,7 @@ const CarouselCard = ({
           </h3>
           <p
             style={{
-              fontSize: '0.8rem', color: '#64748b', lineHeight: 1.65,
+              fontSize: '0.8rem', color: 'hsl(var(--muted-foreground))', lineHeight: 1.65,
               marginBottom: '18px',
               display: '-webkit-box', WebkitLineClamp: 3,
               WebkitBoxOrient: 'vertical', overflow: 'hidden',
@@ -256,7 +256,7 @@ const CarouselCard = ({
                     padding: '3px 9px', borderRadius: '12px',
                     background: `rgba(${gc},0.12)`,
                     border: `1px solid rgba(${gc},0.28)`,
-                    color: '#cbd5e1',
+                    color: 'hsl(var(--card-foreground))',
                     fontSize: '0.68rem', fontWeight: 500,
                     letterSpacing: '0.02em',
                     transition: 'background 0.8s ease, border-color 0.8s ease',
@@ -277,7 +277,7 @@ const CarouselCard = ({
       </div>
     </div>
   );
-};
+});
 
 // ─── GitHub button ──────────────────────────────────────────────────────────────
 const GhButton = ({ href, glowColor, active }: { href: string; glowColor: RGB; active: boolean }) => {
@@ -291,9 +291,9 @@ const GhButton = ({ href, glowColor, active }: { href: string; glowColor: RGB; a
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         width: '36px', height: '36px', borderRadius: '50%',
-        background: hov && active ? `rgba(${gc},0.18)` : 'rgba(255,255,255,0.05)',
-        border: hov && active ? `1px solid rgba(${gc},0.55)` : '1px solid rgba(255,255,255,0.1)',
-        color: hov && active ? '#e2e8f0' : '#64748b',
+        background: hov && active ? `rgba(${gc},0.18)` : 'hsl(var(--secondary))',
+        border: hov && active ? `1px solid rgba(${gc},0.55)` : '1px solid hsl(var(--border))',
+        color: hov && active ? 'hsl(var(--card-foreground))' : 'hsl(var(--muted-foreground))',
         transition: 'all 0.25s ease', textDecoration: 'none', flexShrink: 0,
       }}
     >
@@ -319,8 +319,8 @@ const VisitButton = ({ href, glowColor }: { href: string; glowColor: RGB }) => {
         display: 'flex', alignItems: 'center', gap: '6px',
         padding: '8px 18px', borderRadius: '20px',
         background: hov
-          ? `linear-gradient(135deg, rgb(${lr},${lg},${lb}), rgb(${Math.min(255,r+50)},${Math.min(255,g+50)},${Math.min(255,b+50)}))`
-          : `linear-gradient(135deg, rgb(${r},${g},${b}), rgb(${Math.min(255,r+20)},${Math.min(255,g+20)},${Math.min(255,b+20)}))`,
+          ? `linear-gradient(135deg, rgb(${lr},${lg},${lb}), rgb(${Math.min(255, r + 50)},${Math.min(255, g + 50)},${Math.min(255, b + 50)}))`
+          : `linear-gradient(135deg, rgb(${r},${g},${b}), rgb(${Math.min(255, r + 20)},${Math.min(255, g + 20)},${Math.min(255, b + 20)}))`,
         color: '#fff', fontSize: '0.76rem', fontWeight: 600,
         textDecoration: 'none', letterSpacing: '0.03em',
         transition: 'all 0.4s ease',
@@ -343,7 +343,7 @@ const DotNav = ({
 }) => {
   const gc = rgbStr(glowColor);
   return (
-    <div style={{ display: 'flex', gap: '7px', alignItems: 'center' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px', alignItems: 'center', justifyContent: 'center', maxWidth: 'min(100%, 280px)' }}>
       {Array.from({ length: total }).map((_, i) => (
         <button
           key={i}
@@ -377,9 +377,9 @@ const NavBtn = ({ dir, onClick, glowColor }: { dir: 'left' | 'right'; onClick: (
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         width: '46px', height: '46px', borderRadius: '50%',
-        background: hov ? `rgba(${gc},0.15)` : 'rgba(255,255,255,0.04)',
-        border: hov ? `1.5px solid rgba(${gc},0.7)` : '1.5px solid rgba(148,163,184,0.15)',
-        color: hov ? '#e2e8f0' : '#64748b',
+        background: hov ? `rgba(${gc},0.15)` : 'hsl(var(--secondary))',
+        border: hov ? `1.5px solid rgba(${gc},0.7)` : '1.5px solid hsl(var(--border))',
+        color: hov ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
         cursor: 'pointer', transition: 'all 0.3s ease',
         backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
         transform: hov ? (dir === 'left' ? 'translateX(-2px)' : 'translateX(2px)') : 'none',
@@ -394,6 +394,7 @@ const NavBtn = ({ dir, onClick, glowColor }: { dir: 'left' | 'right'; onClick: (
 // ─── Main export ───────────────────────────────────────────────────────────────
 export default function Projects() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [locked, setLocked] = useState(false);
   const [cardW, setCardW] = useState(360);
   // Dominant color for each project (keyed by image src)
@@ -412,7 +413,8 @@ export default function Projects() {
   useEffect(() => {
     const calc = () => {
       const vw = window.innerWidth;
-      if (vw < 480) setCardW(Math.min(vw - 40, 300));
+      if (vw < 400) setCardW(Math.min(vw - 32, 230));
+      else if (vw < 480) setCardW(Math.min(vw - 40, 260));
       else if (vw < 768) setCardW(320);
       else setCardW(360);
     };
@@ -541,8 +543,8 @@ export default function Projects() {
       id="projects"
       ref={sectionRef}
       style={{
-        padding: '0px 16px 64px',
-        background: 'var(--background)',
+        padding: '0px 12px 48px',
+        background: 'hsl(var(--background))',
         position: 'relative',
         overflow: 'hidden',
       }}
@@ -582,23 +584,25 @@ export default function Projects() {
       <div
         ref={headingRef}
         style={{
-          textAlign: 'center', marginBottom: '64px',
+          textAlign: 'center', marginBottom: 'clamp(48px, 8vw, 80px)',
           opacity: 0,
+          position: 'relative',
+          zIndex: 2,
         }}
       >
         <AnimatedText
           text="Projects"
-          textClassName="text-white drop-shadow-md"
+          textClassName="text-foreground drop-shadow-md"
           underlineClassName="-bottom-4 sm:-bottom-6"
           style={{
             fontSize: 'clamp(2.4rem, 6vw, 4rem)',
             fontWeight: 800,
             letterSpacing: '-0.025em',
-            color: 'var(--foreground, #e6f3ff)',
+            color: 'hsl(var(--foreground))',
             textShadow: `0 0 18px rgba(${gc}, 0.2)`,
             lineHeight: 1.1,
           }}
-          underlineStyle={{ color: 'white' }}
+          underlineStyle={{ color: 'hsl(var(--foreground))' }}
         />
 
 
@@ -616,7 +620,9 @@ export default function Projects() {
         style={{
           position: 'relative',
           opacity: 0,
-          height: 'clamp(380px, 50vw, 490px)',
+          zIndex: 1,
+          isolation: 'isolate',
+          height: 'clamp(380px, 68vw, 530px)',
           perspective: '1100px', perspectiveOrigin: '50% 40%',
           userSelect: 'none', touchAction: 'pan-y', cursor: 'grab',
         }}
@@ -632,7 +638,13 @@ export default function Projects() {
               offset={offset}
               cardW={cardW}
               glowColor={glowColor}
-              onClick={() => { if (offset !== 0) goTo(i); }}
+              onClick={() => {
+                if (offset !== 0) {
+                  goTo(i);
+                } else {
+                  setSelectedProject(project);
+                }
+              }}
             />
           );
         })}
@@ -642,7 +654,8 @@ export default function Projects() {
       <div
         style={{
           display: 'flex', alignItems: 'center',
-          justifyContent: 'center', gap: '20px', marginTop: '16px',
+          justifyContent: 'center', gap: '20px', marginTop: '32px',
+          position: 'relative', zIndex: 2,
         }}
       >
         <NavBtn dir="left" onClick={prev} glowColor={glowColor} />
@@ -665,11 +678,11 @@ export default function Projects() {
             gap: '10px'
           }}
         >
-          <span style={{ color: '#ffffff', transition: 'color 0.8s ease', textShadow: `0 0 12px rgba(${gc}, 0.4)` }}>
+          <span style={{ color: 'hsl(var(--foreground))', transition: 'color 0.8s ease', textShadow: `0 0 12px rgba(${gc}, 0.3)` }}>
             {activeIndex + 1} / {total}
           </span>
-          <span style={{ color: 'rgba(255,255,255,0.3)' }}>—</span>
-          <span style={{ color: '#ffffff', textShadow: `0 0 12px rgba(${gc}, 0.4)`, fontWeight: 700 }}>
+          <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>
+          <span style={{ color: 'hsl(var(--foreground))', textShadow: `0 0 12px rgba(${gc}, 0.3)`, fontWeight: 700 }}>
             {projects[activeIndex].title.split('–')[0].split('—')[0].trim()}
           </span>
         </p>
@@ -677,7 +690,7 @@ export default function Projects() {
 
       <p
         style={{
-          color: 'var(--muted-foreground)',
+          color: '#64748b',
           fontSize: '0.88rem', maxWidth: '440px',
           margin: '24px auto 0', lineHeight: 1.65,
           textAlign: 'center', opacity: 0.8
@@ -699,6 +712,1017 @@ export default function Projects() {
           100% { left: 125%; opacity:0; }
         }
       `}</style>
+
+      {/* Modal Popup Diagnostic Bug Window */}
+      <AnimatePresence>
+        {selectedProject && (
+          <ProjectDetailsModal
+            project={selectedProject}
+            glowColor={glowColor}
+            onClose={() => setSelectedProject(null)}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }
+
+// ─── Architecture Diagram ─────────────────────────────────────────────────────
+const ArchDiagram = ({ layers, gc }: { layers: ArchLayer[]; gc: string }) => {
+  return (
+    <div style={{ padding: '14px 0 4px', display: 'flex', flexDirection: 'column', gap: 0 }}>
+      {layers.map((layer, li) => (
+        <div key={li} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          {/* ── Layer box ── */}
+          <div
+            style={{
+              width: '100%',
+              borderRadius: '12px',
+              border: `1px solid ${layer.color}44`,
+              background: `${layer.color}0d`,
+              overflow: 'hidden',
+            }}
+          >
+            {/* Layer header */}
+            <div
+              style={{
+                padding: '8px 14px',
+                background: `${layer.color}18`,
+                borderBottom: `1px solid ${layer.color}33`,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+            >
+              {layer.icon && (
+                <span style={{ fontSize: '0.9rem', lineHeight: 1 }}>{layer.icon}</span>
+              )}
+              <span
+                style={{
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.07em',
+                  color: layer.color,
+                  textTransform: 'uppercase',
+                }}
+              >
+                {layer.label}
+              </span>
+            </div>
+
+            {/* Node chips */}
+            <div
+              style={{
+                padding: '10px 12px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '7px',
+              }}
+            >
+              {layer.nodes.map((node, ni) => (
+                <div
+                  key={ni}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    padding: '5px 11px',
+                    borderRadius: '8px',
+                    background: `${layer.color}12`,
+                    border: `1px solid ${layer.color}2e`,
+                    gap: '2px',
+                    transition: 'all 0.2s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    const el = e.currentTarget as HTMLDivElement;
+                    el.style.background = `${layer.color}22`;
+                    el.style.border = `1px solid ${layer.color}66`;
+                    el.style.transform = 'translateY(-1px)';
+                  }}
+                  onMouseLeave={(e) => {
+                    const el = e.currentTarget as HTMLDivElement;
+                    el.style.background = `${layer.color}12`;
+                    el.style.border = `1px solid ${layer.color}2e`;
+                    el.style.transform = 'translateY(0)';
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: '0.72rem',
+                      fontWeight: 600,
+                      color: 'hsl(var(--foreground)/0.9)',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {node.name}
+                  </span>
+                  {node.sub && (
+                    <span
+                      style={{
+                        fontSize: '0.64rem',
+                        color: layer.color,
+                        opacity: 0.8,
+                        fontFamily: "'Plus Jakarta Sans', sans-serif",
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {node.sub}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ── Connector arrow between layers ── */}
+          {li < layers.length - 1 && (() => {
+            const nextColor = layers[li + 1].color;
+            const isDashed = layer.connector === 'dashed';
+            return (
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 0,
+                  margin: '0',
+                }}
+              >
+                {/* vertical line */}
+                <div
+                  style={{
+                    width: '2px',
+                    height: '18px',
+                    background: isDashed
+                      ? `repeating-linear-gradient(to bottom, ${layer.color} 0px, ${layer.color} 4px, transparent 4px, transparent 8px)`
+                      : `linear-gradient(to bottom, ${layer.color}, ${nextColor})`,
+                  }}
+                />
+                {/* arrowhead */}
+                <div
+                  style={{
+                    width: 0,
+                    height: 0,
+                    borderLeft: '5px solid transparent',
+                    borderRight: '5px solid transparent',
+                    borderTop: `6px solid ${nextColor}`,
+                  }}
+                />
+                {isDashed && (
+                  <span
+                    style={{
+                      fontSize: '0.6rem',
+                      fontFamily: "'JetBrains Mono', monospace",
+                      color: '#64748b',
+                      letterSpacing: '0.05em',
+                      marginTop: '2px',
+                    }}
+                  >
+                    api mode
+                  </span>
+                )}
+              </div>
+            );
+          })()}
+        </div>
+      ))}
+
+      {/* Legend */}
+      <div
+        style={{
+          marginTop: '14px',
+          paddingTop: '10px',
+          borderTop: '1px solid rgba(255,255,255,0.06)',
+          display: 'flex',
+          gap: '16px',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ width: '18px', height: '2px', background: `rgb(${gc})` }} />
+          <span style={{ fontSize: '0.64rem', color: '#64748b', fontFamily: "'JetBrains Mono', monospace" }}>always active</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div
+            style={{
+              width: '18px',
+              height: '2px',
+              background: 'repeating-linear-gradient(to right, #64748b 0px, #64748b 4px, transparent 4px, transparent 8px)',
+            }}
+          />
+          <span style={{ fontSize: '0.64rem', color: '#64748b', fontFamily: "'JetBrains Mono', monospace" }}>api mode only</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── Accordion Item ────────────────────────────────────────────────────────────
+const AccordionItem = ({
+  icon: Icon,
+  number,
+  title,
+  content,
+  graph,
+  isOpen,
+  onToggle,
+  gc,
+  index,
+}: {
+  icon: React.ElementType;
+  number: number;
+  title: string;
+  content: string;
+  graph?: ArchLayer[];
+  isOpen: boolean;
+  onToggle: () => void;
+  gc: string;
+  index: number;
+}) => {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.5 + index * 0.08, duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
+      style={{
+        borderRadius: '10px',
+        border: isOpen
+          ? `1px solid rgba(${gc}, 0.25)`
+          : '1px solid rgba(255,255,255,0.05)',
+        background: isOpen
+          ? `rgba(${gc}, 0.03)`
+          : 'rgba(255,255,255,0.015)',
+        overflow: 'hidden',
+        transition: 'border-color 0.4s ease, background 0.4s ease',
+      }}
+    >
+      <button
+        onClick={onToggle}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          padding: '14px 16px',
+          border: 'none',
+          background: hovered ? 'rgba(255,255,255,0.02)' : 'transparent',
+          cursor: 'pointer',
+          transition: 'background 0.25s ease',
+        }}
+      >
+        <div
+          style={{
+            width: '28px',
+            height: '28px',
+            borderRadius: '7px',
+            background: isOpen ? `rgba(${gc}, 0.15)` : 'rgba(255,255,255,0.04)',
+            border: isOpen ? `1px solid rgba(${gc}, 0.3)` : '1px solid rgba(255,255,255,0.06)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'all 0.3s ease',
+            flexShrink: 0,
+          }}
+        >
+          <Icon size={13} style={{ color: isOpen ? `rgb(${gc})` : '#64748b', transition: 'color 0.3s ease' }} />
+        </div>
+        <span
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: '0.8rem',
+            fontWeight: 600,
+            color: isOpen ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
+            letterSpacing: '0.04em',
+            flex: 1,
+            textAlign: 'left',
+            transition: 'color 0.3s ease',
+          }}
+        >
+          {number}. {title}
+        </span>
+        <motion.div
+          animate={{ rotate: isOpen ? 180 : 0 }}
+          transition={{ duration: 0.3, ease: 'easeInOut' }}
+        >
+          <ChevronDown size={15} style={{ color: isOpen ? `rgb(${gc})` : '#475569' }} />
+        </motion.div>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+            style={{ overflow: 'hidden' }}
+          >
+            <div
+              style={{
+                padding: '0 16px 16px 16px',
+                borderTop: '1px solid rgba(255,255,255,0.04)',
+              }}
+            >
+              {graph ? (
+                <ArchDiagram layers={graph} gc={gc} />
+              ) : (
+                <p
+                  style={{
+                    fontSize: '0.88rem',
+                    color: content.startsWith('[DETAILS_PENDING]') ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground)/0.75)',
+                    lineHeight: 1.78,
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    marginTop: '12px',
+                    letterSpacing: '0.005em',
+                    fontStyle: content.startsWith('[DETAILS_PENDING]') ? 'italic' : 'normal',
+                  }}
+                >
+                  {content}
+                </p>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+};
+
+// ─── ProjectDetailsModal Component ──────────────────────────────────────────────
+const ProjectDetailsModal = ({
+  project,
+  glowColor,
+  onClose,
+}: {
+  project: Project;
+  glowColor: RGB;
+  onClose: () => void;
+}) => {
+  const gc = rgbStr(glowColor);
+  const [openAccordion, setOpenAccordion] = useState<number>(0); // First section open by default
+
+  // Find project details
+  const detailsKey = Object.keys(projectDetails).find(key =>
+    key.toLowerCase().replace(/[^a-z0-9]/g, '') === project.title.toLowerCase().replace(/[^a-z0-9]/g, '')
+  );
+  const details = detailsKey ? projectDetails[detailsKey] : null;
+
+  // Close on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [onClose]);
+
+  // Accordion data
+  const accordionSections: {
+    icon: React.ElementType;
+    title: string;
+    content: string;
+    graph?: ArchLayer[];
+  }[] = [
+    {
+      icon: Zap,
+      title: 'TECHNICAL CHALLENGES & SOLUTIONS',
+      content: details?.challenges || '[DETAILS_PENDING] This section will cover core architectural hurdles, scale limitations, and performance optimization profiles.',
+    },
+    {
+      icon: Layers,
+      title: 'CORE ARCHITECTURE',
+      content: details?.architecture || '[DETAILS_PENDING] Microservices schema orchestration details, client-server handshake protocols, and database schema mappings.',
+      graph: details?.architectureGraph,
+    },
+    {
+      icon: Rocket,
+      title: 'FUTURE MILESTONES',
+      content: details?.milestones || '[DETAILS_PENDING] Automated CI/CD integration, custom analytics pipelines, and dynamic caching policies.',
+    },
+  ];
+
+  // Stagger animation variants
+  const containerVariants = {
+    hidden: {},
+    visible: {
+      transition: { staggerChildren: 0.04, delayChildren: 0.25 },
+    },
+  };
+
+  const pillVariants = {
+    hidden: { opacity: 0, scale: 0.5, y: 8 },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      y: 0,
+      transition: { type: 'spring', stiffness: 400, damping: 20 },
+    },
+  };
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 1000,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '16px',
+      }}
+    >
+      {/* Backdrop */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.35 }}
+        onClick={onClose}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'rgba(3, 3, 10, 0.88)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+        }}
+      />
+
+      {/* Modal Window */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.93, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.93, y: 20 }}
+        transition={{ type: 'spring', damping: 28, stiffness: 220 }}
+        style={{
+          position: 'relative',
+          width: '100%',
+          maxWidth: '820px',
+          maxHeight: '88vh',
+          background: 'hsl(var(--card))',
+          borderRadius: '20px',
+          border: `1px solid rgba(${gc}, 0.25)`,
+          boxShadow: `
+            0 0 0 1px rgba(${gc}, 0.05),
+            0 0 60px rgba(${gc}, 0.12),
+            0 30px 80px -10px rgba(0,0,0,0.8)
+          `,
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          zIndex: 1001,
+        }}
+      >
+        {/* ── Terminal Title Bar ── */}
+        <div
+          style={{
+            height: '44px',
+            background: 'hsl(var(--background))',
+            padding: '0 18px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: '1px solid hsl(var(--border))',
+            flexShrink: 0,
+          }}
+        >
+          <div style={{ display: 'flex', gap: '7px', alignItems: 'center' }}>
+            <span
+              style={{
+                width: '11px', height: '11px', borderRadius: '50%',
+                background: '#ef4444', display: 'inline-block',
+                cursor: 'pointer',
+              }}
+              onClick={onClose}
+            />
+            <span style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#fbbf24', display: 'inline-block' }} />
+            <span style={{ width: '11px', height: '11px', borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
+          </div>
+
+          <div
+            style={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: '0.7rem',
+              color: 'hsl(var(--muted-foreground))',
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '7px',
+            }}
+          >
+            {/* <Bug size={11} style={{ color: `rgb(${gc})`, opacity: 0.85 }} /> */}
+            <span>{project.title.split(' ')[0].replace(/[^A-Za-z0-9]/g, '')}.txt</span>
+          </div>
+
+          <button
+            onClick={onClose}
+            aria-label="Close modal"
+            style={{
+              background: 'none', border: 'none', color: '#475569',
+              cursor: 'pointer', padding: '4px', borderRadius: '4px',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              transition: 'all 0.2s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.color = '#ef4444';
+              e.currentTarget.style.background = 'rgba(239, 68, 68, 0.08)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.color = '#475569';
+              e.currentTarget.style.background = 'none';
+            }}
+          >
+            <X size={15} />
+          </button>
+        </div>
+
+        {/* ── Scrollable Content ── */}
+        <div
+          className="project-modal-scroll"
+          style={{
+            overflowY: 'auto',
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {/* ── Cinematic Hero Banner ── */}
+          <div
+            style={{
+              position: 'relative',
+              overflow: 'hidden',
+              flexShrink: 0,
+            }}
+          >
+            {/* Image with Ken Burns */}
+            <div
+              style={{
+                aspectRatio: '16 / 7',
+                overflow: 'hidden',
+                position: 'relative',
+                background: (project as any).imageBg ?? 'transparent',
+              }}
+              className="modal-hero-aspect"
+            >
+              <img
+                src={project.image}
+                alt={project.title}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: (project as any).imageFit ?? 'cover',
+                  objectPosition: 'center',
+                  display: 'block',
+                  animation: 'kenBurns 20s ease-in-out infinite alternate',
+                }}
+              />
+              {/* Scanline overlay (subtler) */}
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(rgba(18,16,16,0) 50%, rgba(0,0,0,0.12) 50%)',
+                  backgroundSize: '100% 3px',
+                  pointerEvents: 'none',
+                  opacity: 0.5,
+                }}
+              />
+              {/* Color-tinted vignette */}
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: `radial-gradient(ellipse at bottom center, rgba(${gc}, 0.08) 0%, transparent 65%)`,
+                  pointerEvents: 'none',
+                }}
+              />
+            </div>
+
+            {/* LIVE badge */}
+            {project.liveDemo && (
+              <motion.div
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.4, duration: 0.4 }}
+                style={{
+                  position: 'absolute',
+                  top: '14px',
+                  right: '14px',
+                  fontSize: '0.65rem',
+                  fontFamily: "'JetBrains Mono', monospace",
+                  color: '#22c55e',
+                  background: 'rgba(0,0,0,0.65)',
+                  backdropFilter: 'blur(8px)',
+                  padding: '4px 10px',
+                  border: '1px solid rgba(34, 197, 94, 0.35)',
+                  borderRadius: '4px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
+              >
+                <span
+                  style={{
+                    width: '5px',
+                    height: '5px',
+                    borderRadius: '50%',
+                    background: '#22c55e',
+                    display: 'inline-block',
+                    animation: 'terminalBlink 2s ease-in-out infinite',
+                  }}
+                />
+                LIVE
+              </motion.div>
+            )}
+
+            {/* Featured badge */}
+            {(project as any).featured && (
+              <motion.div
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.45, duration: 0.4 }}
+                style={{
+                  position: 'absolute',
+                  top: '14px',
+                  left: '14px',
+                  fontSize: '0.65rem',
+                  fontFamily: "'JetBrains Mono', monospace",
+                  color: `rgb(${gc})`,
+                  background: 'rgba(0,0,0,0.65)',
+                  backdropFilter: 'blur(8px)',
+                  padding: '4px 10px',
+                  border: `1px solid rgba(${gc}, 0.35)`,
+                  borderRadius: '4px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  fontWeight: 600,
+                }}
+              >
+                ✦ FEATURED
+              </motion.div>
+            )}
+          </div>
+
+          {/* ── Content Body ── */}
+          <div className="modal-content-body" style={{ padding: 'clamp(16px, 4vw, 32px) clamp(16px, 4vw, 32px) 0', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+
+            {/* ── Title & Subtitle ── */}
+            <div>
+              <motion.h2
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+                style={{
+                  fontSize: 'clamp(1.4rem, 3.5vw, 1.9rem)',
+                  fontWeight: 700,
+                  color: 'hsl(var(--foreground))',
+                  lineHeight: 1.2,
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  letterSpacing: '-0.02em',
+                  marginBottom: '8px',
+                }}
+              >
+                {project.title}
+              </motion.h2>
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.28, duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+                style={{
+                  fontSize: '0.92rem',
+                  color: 'hsl(var(--muted-foreground))',
+                  fontWeight: 400,
+                  lineHeight: 1.6,
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  letterSpacing: '0.005em',
+                }}
+              >
+                {project.shortDescription}
+              </motion.p>
+            </div>
+
+            {/* ── Tags ── */}
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              style={{ display: 'flex', flexWrap: 'wrap', gap: '7px' }}
+            >
+              {project.tags.map((tag) => (
+                <TagPill key={tag} tag={tag} gc={gc} variants={pillVariants} />
+              ))}
+            </motion.div>
+
+            {/* ── System Overview ── */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.38, duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+            >
+              <div
+                style={{
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: '0.75rem',
+                  color: `rgb(${gc})`,
+                  marginBottom: '14px',
+                  letterSpacing: '0.08em',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <span style={{ width: '20px', height: '2px', background: `rgba(${gc}, 0.6)`, display: 'inline-block', borderRadius: '1px' }} />
+                // SYSTEM_OVERVIEW
+                <span style={{ flex: 1, height: '1px', background: 'hsl(var(--border))', display: 'inline-block' }} />
+              </div>
+
+              <div style={{ borderLeft: `2px solid rgba(${gc}, 0.3)`, paddingLeft: '18px' }}>
+                {details ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    {details.paragraphs.map((para, idx) => (
+                      <motion.p
+                        key={idx}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.42 + idx * 0.06, duration: 0.45 }}
+                        style={{
+                          fontSize: '0.9rem',
+                          color: 'hsl(var(--foreground)/0.72)',
+                          lineHeight: 1.82,
+                          fontFamily: "'Plus Jakarta Sans', sans-serif",
+                          letterSpacing: '0.008em',
+                          ...(idx === 0 ? { color: 'hsl(var(--foreground)/0.82)', fontWeight: 400 } : {}),
+                        }}
+                      >
+                        {para}
+                      </motion.p>
+                    ))}
+                  </div>
+                ) : (
+                  <p
+                    style={{
+                      fontSize: '0.9rem',
+                      color: 'hsl(var(--foreground)/0.72)',
+                      lineHeight: 1.82,
+                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      letterSpacing: '0.008em',
+                    }}
+                  >
+                    {project.description}
+                  </p>
+                )}
+              </div>
+            </motion.div>
+
+            {/* ── Detailed Report — Accordion (only for projects with full details) ── */}
+            {details && (details.challenges || details.architecture || details.architectureGraph || details.milestones) && (
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.48, duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+              >
+                <div
+                  style={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontSize: '0.75rem',
+                    color: `rgb(${gc})`,
+                    marginBottom: '14px',
+                    letterSpacing: '0.08em',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  <Terminal size={12} style={{ color: `rgb(${gc})`, opacity: 0.85 }} />
+                  <span>// DETAILED_REPORT</span>
+                  <span style={{ flex: 1, height: '1px', background: 'hsl(var(--border))', display: 'inline-block' }} />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {accordionSections.map((section, idx) => (
+                    <AccordionItem
+                      key={idx}
+                      icon={section.icon}
+                      number={idx + 1}
+                      title={section.title}
+                      content={section.content}
+                      graph={section.graph}
+                      isOpen={openAccordion === idx}
+                      onToggle={() => setOpenAccordion(openAccordion === idx ? -1 : idx)}
+                      gc={gc}
+                      index={idx}
+                    />
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </div>
+
+          {/* ── Sticky Action Bar ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.45 }}
+            className="modal-action-bar"
+            style={{
+              position: 'sticky',
+              bottom: 0,
+              padding: 'clamp(12px, 3vw, 18px) clamp(16px, 4vw, 32px)',
+              marginTop: '24px',
+              background: 'hsl(var(--card)/0.92)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              borderTop: '1px solid hsl(var(--border))',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '10px',
+              alignItems: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <ActionButton
+              href={project.github}
+              icon={Github}
+              label="Source Code"
+              variant="outline"
+              gc={gc}
+              glowColor={glowColor}
+              isNetScope={project.title.includes('NetScope')}
+            />
+            {project.liveDemo && (
+              <ActionButton
+                href={project.liveDemo}
+                icon={ExternalLink}
+                label="Live"
+                variant="filled"
+                gc={gc}
+                glowColor={glowColor}
+                isNetScope={project.title.includes('NetScope')}
+              />
+            )}
+          </motion.div>
+        </div>
+      </motion.div>
+
+      {/* Responsive CSS */}
+      <style>{`
+        @media (max-width: 600px) {
+          .modal-hero-aspect {
+            aspect-ratio: 16 / 9 !important;
+          }
+          .modal-action-bar a {
+            flex: 1;
+            justify-content: center;
+          }
+        }
+        @media (max-width: 400px) {
+          .modal-hero-aspect {
+            aspect-ratio: 4 / 3 !important;
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+// ─── TagPill ────────────────────────────────────────────────────────────────────
+const TagPill = ({
+  tag,
+  gc,
+  variants,
+}: {
+  tag: string;
+  gc: string;
+  variants: any;
+}) => {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <motion.span
+      variants={variants}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '6px',
+        padding: '5px 13px',
+        borderRadius: '16px',
+        background: hovered ? `rgba(${gc}, 0.14)` : `rgba(${gc}, 0.06)`,
+        border: hovered ? `1px solid rgba(${gc}, 0.35)` : `1px solid rgba(${gc}, 0.12)`,
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
+        color: hovered ? 'hsl(var(--foreground))' : 'hsl(var(--foreground)/0.65)',
+        fontSize: '0.72rem',
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        fontWeight: 500,
+        letterSpacing: '0.02em',
+        cursor: 'default',
+        transition: 'all 0.25s ease',
+        transform: hovered ? 'translateY(-1px)' : 'translateY(0)',
+        boxShadow: hovered ? `0 4px 14px rgba(${gc}, 0.12)` : 'none',
+      }}
+    >
+      <span
+        style={{
+          width: '4px',
+          height: '4px',
+          borderRadius: '50%',
+          background: hovered ? `rgb(${gc})` : `rgba(${gc}, 0.6)`,
+          transition: 'background 0.25s ease',
+          flexShrink: 0,
+        }}
+      />
+      {tag}
+    </motion.span>
+  );
+};
+
+// ─── ActionButton ───────────────────────────────────────────────────────────────
+const ActionButton = ({
+  href,
+  icon: Icon,
+  label,
+  variant,
+  gc,
+  glowColor,
+  isNetScope,
+}: {
+  href: string;
+  icon: React.ElementType;
+  label: string;
+  variant: 'outline' | 'filled';
+  gc: string;
+  glowColor: RGB;
+  isNetScope?: boolean;
+}) => {
+  const [hovered, setHovered] = useState(false);
+  const { r, g, b } = glowColor;
+
+  const isFilled = variant === 'filled';
+
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        padding: '10px 22px',
+        borderRadius: '28px',
+        background: isFilled
+          ? isNetScope
+            ? hovered ? 'hsl(230.32deg 31.63% 45%)' : 'hsl(230.32deg 31.63% 38.43%)'
+            : hovered
+              ? `linear-gradient(135deg, rgb(${Math.min(255, r + 25)},${Math.min(255, g + 25)},${Math.min(255, b + 25)}), rgb(${Math.min(255, r + 50)},${Math.min(255, g + 50)},${Math.min(255, b + 50)}))`
+              : `linear-gradient(135deg, rgb(${r},${g},${b}), rgb(${Math.min(255, r + 25)},${Math.min(255, g + 25)},${Math.min(255, b + 25)}))`
+          : hovered
+            ? 'rgba(255,255,255,0.08)'
+            : 'rgba(255,255,255,0.03)',
+        border: isFilled
+          ? 'none'
+          : hovered
+            ? `1px solid rgba(${gc}, 0.4)`
+            : '1px solid rgba(255,255,255,0.1)',
+        color: isFilled ? '#ffffff' : hovered ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
+        fontSize: '0.82rem',
+        fontWeight: 600,
+        textDecoration: 'none',
+        letterSpacing: '0.025em',
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        transition: 'all 0.3s ease',
+        transform: hovered ? 'translateY(-2px)' : 'translateY(0)',
+        boxShadow: isFilled
+          ? isNetScope
+            ? hovered ? '0 4px 12px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.2)'
+            : hovered
+              ? `0 8px 28px rgba(${gc}, 0.45)`
+              : `0 4px 16px rgba(${gc}, 0.2)`
+          : hovered
+            ? `0 4px 16px rgba(${gc}, 0.12)`
+            : 'none',
+        flexShrink: 0,
+      }}
+    >
+      <Icon size={14} />
+      {label}
+    </a>
+  );
+};
+

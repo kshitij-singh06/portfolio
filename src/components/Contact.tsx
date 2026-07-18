@@ -75,14 +75,14 @@ export default function Contact() {
   return (
     <section id="contact" ref={sectionRef} className="py-32 px-4 sm:px-6 lg:px-8 bg-background relative overflow-hidden">
 
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-t from-cyan-500/10 to-transparent rounded-full blur-3xl"></div>
+
 
       <div className="max-w-6xl mx-auto relative z-10">
         <div ref={headingRef} className="text-center mb-16">
           <h2 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-foreground mb-6">
-            Get In <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 dark:from-cyan-400 to-blue-600 dark:to-blue-400">Touch</span>
+            Get In <span className="text-indigo-700 dark:text-cyan-400">Touch</span>
           </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-cyan-600 dark:from-cyan-500 to-blue-600 dark:to-blue-500 mx-auto"></div>
+          <div className="w-24 h-1 bg-indigo-600 dark:bg-cyan-500 mx-auto"></div>
         </div>
 
         <div className="grid md:grid-cols-2 gap-12">
@@ -100,13 +100,13 @@ export default function Contact() {
             <p className="text-lg text-foreground/70 dark:text-muted-foreground mb-8">I'm always open to new opportunities, collaborations, and interesting projects. Feel free to reach out — I respond within 24 hours.</p>
 
             <div className="space-y-4">
-              <a href={`mailto:${personalInfo.email}`} className="contact-item flex items-center gap-4 p-4 bg-background/60 dark:bg-muted/30 border border-border/70 dark:border-border rounded-xl hover:border-cyan-600/40 dark:hover:border-cyan-500/50 hover:bg-cyan-50 dark:hover:bg-cyan-500/5 transition-all group">
-                <div className="p-3 bg-background dark:bg-muted rounded-lg group-hover:bg-cyan-600/20 dark:group-hover:bg-cyan-500/20 transition-colors">
-                  <Mail className="w-5 h-5 text-foreground/60 dark:text-muted-foreground group-hover:text-cyan-700 dark:group-hover:text-cyan-400" />
+              <a href={`mailto:${personalInfo.email}`} className="contact-item flex items-center gap-4 p-4 bg-background/60 dark:bg-muted/30 border border-border/70 dark:border-border rounded-xl hover:border-indigo-400/50 dark:hover:border-cyan-500/50 hover:bg-indigo-50 dark:hover:bg-cyan-500/5 transition-all group">
+                <div className="p-3 bg-background dark:bg-muted rounded-lg group-hover:bg-indigo-100 dark:group-hover:bg-cyan-500/20 transition-colors">
+                  <Mail className="w-5 h-5 text-foreground/60 dark:text-muted-foreground group-hover:text-indigo-700 dark:group-hover:text-cyan-400" />
                 </div>
                 <div>
                   <p className="text-sm text-foreground/60 dark:text-muted-foreground">Email</p>
-                  <p className="text-foreground group-hover:text-cyan-700 dark:group-hover:text-cyan-400 transition-colors font-medium">{personalInfo.email}</p>
+                  <p className="text-foreground group-hover:text-indigo-700 dark:group-hover:text-cyan-400 transition-colors font-medium">{personalInfo.email}</p>
                 </div>
               </a>
 
@@ -126,8 +126,8 @@ export default function Contact() {
                   if (link.label === "Email") return null;
                   return (
                     <a key={i} href={link.href} target="_blank" rel="noopener noreferrer"
-                      className="contact-item p-3 bg-background/60 dark:bg-muted dark:border-border border border-border/70 rounded-lg hover:bg-cyan-600/20 dark:hover:bg-cyan-500/20 hover:border-cyan-600/40 dark:hover:border-cyan-500/50 hover:scale-110 transition-all">
-                      <link.Icon className="w-5 h-5 text-foreground/60 dark:text-muted-foreground hover:text-cyan-700 dark:hover:text-cyan-400" />
+                      className="contact-item p-3 bg-background/60 dark:bg-muted dark:border-border border border-border/70 rounded-lg hover:bg-indigo-100 dark:hover:bg-cyan-500/20 hover:border-indigo-400/50 dark:hover:border-cyan-500/50 hover:scale-110 transition-all">
+                      <link.Icon className="w-5 h-5 text-foreground/60 dark:text-muted-foreground hover:text-indigo-700 dark:hover:text-cyan-400" />
                     </a>
                   );
                 })}
@@ -137,7 +137,7 @@ export default function Contact() {
 
           <div ref={rightRef}>
             <Card className="bg-card/80 dark:bg-card border-border/70 dark:border-border backdrop-blur-sm overflow-hidden">
-              <div className="h-1 bg-gradient-to-r from-cyan-600 dark:from-cyan-500 to-blue-600 dark:to-blue-500"></div>
+              <div className="h-1 bg-indigo-600 dark:bg-cyan-500"></div>
               <CardHeader><CardTitle className="text-xl font-bold text-foreground dark:text-foreground">Send a Message</CardTitle></CardHeader>
               <CardContent>
                 <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
@@ -145,23 +145,23 @@ export default function Contact() {
                   <div>
                     <label htmlFor="user_name" className="block text-sm font-medium text-foreground/70 dark:text-muted-foreground mb-2">Name</label>
                     <input required type="text" id="user_name" name="name"
-                      className="w-full px-4 py-3 bg-background/60 dark:bg-background border border-border/70 dark:border-border rounded-lg text-foreground placeholder-foreground/50 dark:placeholder-muted-foreground focus:outline-none focus:border-cyan-600/50 dark:focus:border-cyan-500/50 focus:bg-background dark:focus:bg-white/[0.02] transition-all"
+                      className="w-full px-4 py-3 bg-background/60 dark:bg-background border border-border/70 dark:border-border rounded-lg text-foreground placeholder-foreground/50 dark:placeholder-muted-foreground focus:outline-none focus:border-indigo-400/60 dark:focus:border-cyan-500/50 focus:bg-background dark:focus:bg-white/[0.02] transition-all"
                       placeholder="Your name" />
                   </div>
                   <div>
                     <label htmlFor="user_email" className="block text-sm font-medium text-foreground/70 dark:text-muted-foreground mb-2">Email</label>
                     <input required type="email" id="user_email" name="email"
-                      className="w-full px-4 py-3 bg-background/60 dark:bg-background border border-border/70 dark:border-border rounded-lg text-foreground placeholder-foreground/50 dark:placeholder-muted-foreground focus:outline-none focus:border-cyan-600/50 dark:focus:border-cyan-500/50 focus:bg-background dark:focus:bg-white/[0.02] transition-all"
+                      className="w-full px-4 py-3 bg-background/60 dark:bg-background border border-border/70 dark:border-border rounded-lg text-foreground placeholder-foreground/50 dark:placeholder-muted-foreground focus:outline-none focus:border-indigo-400/60 dark:focus:border-cyan-500/50 focus:bg-background dark:focus:bg-white/[0.02] transition-all"
                       placeholder="your.email@example.com" />
                   </div>
                   <div>
                     <label htmlFor="message" className="block text-sm font-medium text-foreground/70 dark:text-muted-foreground mb-2">Message</label>
                     <textarea required id="message" name="message" rows={4}
-                      className="w-full px-4 py-3 bg-background/60 dark:bg-background border border-border/70 dark:border-border rounded-lg text-foreground placeholder-foreground/50 dark:placeholder-muted-foreground focus:outline-none focus:border-cyan-600/50 dark:focus:border-cyan-500/50 focus:bg-background dark:focus:bg-white/[0.02] transition-all resize-none"
+                      className="w-full px-4 py-3 bg-background/60 dark:bg-background border border-border/70 dark:border-border rounded-lg text-foreground placeholder-foreground/50 dark:placeholder-muted-foreground focus:outline-none focus:border-indigo-400/60 dark:focus:border-cyan-500/50 focus:bg-background dark:focus:bg-white/[0.02] transition-all resize-none"
                       placeholder="Your message..."></textarea>
                   </div>
                   <Button type="submit" disabled={isSubmitting}
-                    className={`w-full font-semibold transition-all ${submitStatus === 'success' ? 'bg-green-500 hover:bg-green-600' : submitStatus === 'error' ? 'bg-red-500 hover:bg-red-600' : 'bg-primary text-primary-foreground hover:bg-primary/90'}`}>
+                    className={`w-full font-semibold transition-all ${submitStatus === 'success' ? 'bg-green-500 hover:bg-green-600 text-white' : submitStatus === 'error' ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-white hover:bg-white/90 text-gray-900'}`}>
                     {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending...</> :
                       submitStatus === 'success' ? <><CheckCircle2 className="w-4 h-4 mr-2" />Sent!</> :
                         submitStatus === 'error' ? 'Try Again' : <><Send className="w-4 h-4 mr-2" />Send Message</>}
@@ -184,7 +184,7 @@ export default function Contact() {
         <button
           type="button"
           onClick={scrollToTop}
-          className="mt-5 inline-flex items-center gap-2 rounded-full border border-border/70 dark:border-border bg-background/60 dark:bg-muted/30 px-4 py-2 text-sm text-foreground hover:bg-background dark:hover:bg-muted/50 hover:border-cyan-600/40 dark:hover:border-primary/30 transition-all"
+          className="mt-5 inline-flex items-center gap-2 rounded-full border border-border/70 dark:border-border bg-background/60 dark:bg-muted/30 px-4 py-2 text-sm text-foreground hover:bg-background dark:hover:bg-muted/50 hover:border-indigo-400/50 dark:hover:border-primary/30 transition-all"
         >
           <ArrowUp className="w-4 h-4" />
           Back to top
