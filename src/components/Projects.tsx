@@ -664,7 +664,7 @@ export default function Projects() {
       </div>
 
       {/* ── Counter label ── */}
-      <div style={{ textAlign: 'center', marginTop: '20px', height: '24px', overflow: 'hidden' }}>
+      <div style={{ textAlign: 'center', marginTop: '20px', minHeight: '24px' }}>
         <p
           key={activeIndex}
           style={{
@@ -675,7 +675,10 @@ export default function Projects() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '10px'
+            flexWrap: 'wrap',
+            gap: '6px 10px',
+            margin: 0,
+            padding: '0 12px',
           }}
         >
           <span style={{ color: 'hsl(var(--foreground))', transition: 'color 0.8s ease', textShadow: `0 0 12px rgba(${gc}, 0.3)` }}>
@@ -697,7 +700,7 @@ export default function Projects() {
         }}
         className="animate-pulse duration-1000"
       >
-        Drag, swipe, or use arrow keys to explore my work.
+        Drag, swipe, or use arrow keys to explore
       </p>
 
       {/* ── Keyframes ── */}
@@ -1065,6 +1068,8 @@ const ProjectDetailsModal = ({
 }) => {
   const gc = rgbStr(glowColor);
   const [openAccordion, setOpenAccordion] = useState<number>(0); // First section open by default
+  const outerRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   // Find project details
   const detailsKey = Object.keys(projectDetails).find(key =>
@@ -1072,15 +1077,33 @@ const ProjectDetailsModal = ({
   );
   const details = detailsKey ? projectDetails[detailsKey] : null;
 
-  // Close on Escape key
+  // Escape key + body scroll lock + wheel-event guard
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
+
+    // Lock body scroll
     document.body.style.overflow = 'hidden';
+
+    // Prevent wheel / touch events on the backdrop from scrolling the page
+    const outer = outerRef.current;
+    const preventScroll = (e: WheelEvent | TouchEvent) => {
+      const scroll = scrollRef.current;
+      if (!scroll) { e.preventDefault(); return; }
+      // If the event originates inside the scrollable modal content, let it through
+      if (scroll.contains(e.target as Node)) return;
+      e.preventDefault();
+    };
+    outer?.addEventListener('wheel', preventScroll, { passive: false });
+    outer?.addEventListener('touchmove', preventScroll, { passive: false });
+
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
+      outer?.removeEventListener('wheel', preventScroll);
+      outer?.removeEventListener('touchmove', preventScroll);
+      // Restore body scroll
       document.body.style.overflow = '';
     };
   }, [onClose]);
@@ -1130,6 +1153,7 @@ const ProjectDetailsModal = ({
 
   return (
     <div
+      ref={outerRef}
       style={{
         position: 'fixed',
         inset: 0,
@@ -1247,12 +1271,14 @@ const ProjectDetailsModal = ({
 
         {/* ── Scrollable Content ── */}
         <div
+          ref={scrollRef}
           className="project-modal-scroll"
           style={{
             overflowY: 'auto',
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
+            overscrollBehavior: 'contain',
           }}
         >
           {/* ── Cinematic Hero Banner ── */}
@@ -1269,7 +1295,7 @@ const ProjectDetailsModal = ({
                 aspectRatio: '16 / 7',
                 overflow: 'hidden',
                 position: 'relative',
-                background: (project as any).imageBg ?? 'transparent',
+                background: (project as any).imageBg ?? '#0b0f1a',
               }}
               className="modal-hero-aspect"
             >
@@ -1279,7 +1305,7 @@ const ProjectDetailsModal = ({
                 style={{
                   width: '100%',
                   height: '100%',
-                  objectFit: (project as any).imageFit ?? 'cover',
+                  objectFit: (project as any).imageFit ?? 'contain',
                   objectPosition: 'center',
                   display: 'block',
                   animation: 'kenBurns 20s ease-in-out infinite alternate',
