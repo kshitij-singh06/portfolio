@@ -26,60 +26,6 @@ interface DockItem {
   icon: LucideIcon;
 }
 
-// SVG Glass distortion filter — same filter used in the reference liquid-glass code
-const GlassFilter = () => (
-  <svg style={{ display: 'none' }}>
-    <filter
-      id="glass-distortion"
-      x="0%"
-      y="0%"
-      width="100%"
-      height="100%"
-      filterUnits="objectBoundingBox"
-    >
-      <feTurbulence
-        type="fractalNoise"
-        baseFrequency="0.001 0.005"
-        numOctaves="1"
-        seed="17"
-        result="turbulence"
-      />
-      <feComponentTransfer in="turbulence" result="mapped">
-        <feFuncR type="gamma" amplitude="1" exponent="10" offset="0.5" />
-        <feFuncG type="gamma" amplitude="0" exponent="1" offset="0" />
-        <feFuncB type="gamma" amplitude="0" exponent="1" offset="0.5" />
-      </feComponentTransfer>
-      <feGaussianBlur in="turbulence" stdDeviation="3" result="softMap" />
-      <feSpecularLighting
-        in="softMap"
-        surfaceScale="5"
-        specularConstant="1"
-        specularExponent="100"
-        lightingColor="white"
-        result="specLight"
-      >
-        <fePointLight x="-200" y="-200" z="300" />
-      </feSpecularLighting>
-      <feComposite
-        in="specLight"
-        operator="arithmetic"
-        k1="0"
-        k2="1"
-        k3="1"
-        k4="0"
-        result="litImage"
-      />
-      <feDisplacementMap
-        in="SourceGraphic"
-        in2="softMap"
-        scale="200"
-        xChannelSelector="R"
-        yChannelSelector="G"
-      />
-    </filter>
-  </svg>
-);
-
 export default function Navbar({ scrolled }: NavbarProps) {
   const [activeSection, setActiveSection] = useState('hero');
   const [mouseX, setMouseX] = useState<number | null>(null);
@@ -151,40 +97,6 @@ export default function Navbar({ scrolled }: NavbarProps) {
     return BASE_SIZE + (MAX_SIZE - BASE_SIZE) * (t * t);
   };
 
-  // ─── Shared glass shell layers ───────────────────────────────────────────────
-  // Layer 1: SVG-filter distortion blur (the "liquid" wobble)
-  // Layer 2: Tinted translucent fill
-  // Layer 3: Inner highlight border via inset box-shadow
-  const glassDistortionLayer = (
-    <div
-      className="absolute inset-0 z-0 overflow-hidden rounded-[24px]"
-      style={{
-        backdropFilter: 'blur(3px)',
-        filter: 'url(#glass-distortion)',
-        isolation: 'isolate',
-      }}
-    />
-  );
-
-  const glassFillLayer = (
-    <div
-      className="absolute inset-0 z-10 rounded-[24px]"
-      style={{
-        background: 'rgba(255, 255, 255, 0.07)',
-      }}
-    />
-  );
-
-  const glassHighlightLayer = (
-    <div
-      className="absolute inset-0 z-20 rounded-[24px] pointer-events-none"
-      style={{
-        // No overflow:hidden here — icons must be able to grow upward past this layer
-        boxShadow: 'inset 0 1px 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(255,255,255,0.13)',
-      }}
-    />
-  );
-
   return (
     <>
       {/* ── DESKTOP TOP RIGHT — plain text links (pre-scroll) ── */}
@@ -203,25 +115,26 @@ export default function Navbar({ scrolled }: NavbarProps) {
             onClick={() => scrollToSection(item.id)}
             className={`text-sm tracking-wide font-medium transition-colors
               ${activeSection === item.id
-                ? 'text-cyan-400'
-                : 'text-foreground/70 hover:text-foreground'}`}
+                ? 'text-emerald-400'
+                : 'text-foreground/60 hover:text-foreground'}`}
           >
             {item.label}
           </button>
         ))}
       </div>
 
-      {/* ── DESKTOP macOS LIQUID-GLASS DOCK (bottom-center, post-scroll) ── */}
+      {/* ── DESKTOP DOCK (bottom-center, post-scroll) ── */}
       <div
         ref={dockRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-[24px]"
-        // Note: overflow:visible is inlined because Tailwind's overflow-visible
-        // can be overridden by child glass layers using overflow:hidden
+        className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-2xl"
         style={{
           overflow: 'visible',
-          boxShadow: '0 8px 32px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3)',
+          background: 'rgba(15, 15, 18, 0.75)',
+          backdropFilter: 'blur(20px) saturate(1.4)',
+          border: '1px solid rgba(255,255,255,0.08)',
+          boxShadow: '0 8px 40px rgba(0,0,0,0.5), 0 0 0 0.5px rgba(255,255,255,0.06)',
           transition:
             'opacity 0.5s cubic-bezier(0.175,0.885,0.32,2.2), transform 0.5s cubic-bezier(0.175,0.885,0.32,2.2)',
           opacity: scrolled ? 1 : 0,
@@ -231,11 +144,6 @@ export default function Navbar({ scrolled }: NavbarProps) {
           pointerEvents: scrolled ? 'auto' : 'none',
         }}
       >
-        {/* Liquid glass shell */}
-        {glassDistortionLayer}
-        {glassFillLayer}
-        {glassHighlightLayer}
-
         {/* Dock content — fixed height pill, icons anchor to bottom and grow upward */}
         <div
           className="relative z-30 flex items-end gap-2 px-5"
@@ -261,13 +169,13 @@ export default function Navbar({ scrolled }: NavbarProps) {
                   flexShrink: 0,
                 }}
               >
-                {/* Tooltip — positioned above the icon regardless of its current size */}
+                {/* Tooltip */}
                 {tooltip === item.id && (
                   <div
-                    className={`absolute left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-xl
+                    className={`absolute left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg
                       border text-xs font-medium whitespace-nowrap shadow-xl backdrop-blur-sm
                       pointer-events-none animate-in fade-in slide-in-from-bottom-1 duration-150
-                      bg-white/10 border-white/15 text-white`}
+                      bg-zinc-900/90 border-white/10 text-foreground`}
                     style={{
                       bottom: `calc(${getItemSize(i)}px + 2px)`,
                       zIndex: 50,
@@ -286,7 +194,7 @@ export default function Navbar({ scrolled }: NavbarProps) {
                   style={{
                     width: size,
                     height: size,
-                    // Grow upward from the bottom — this is the key macOS dock behaviour
+                    // Grow upward from the bottom — key macOS dock behaviour
                     position: 'absolute',
                     bottom: 0,
                     left: '50%',
@@ -294,15 +202,15 @@ export default function Navbar({ scrolled }: NavbarProps) {
                     transition:
                       'width 0.15s cubic-bezier(0.34,1.56,0.64,1), height 0.15s cubic-bezier(0.34,1.56,0.64,1)',
                   }}
-                  className={`flex items-center justify-center rounded-2xl
+                  className={`flex items-center justify-center rounded-xl
                     group overflow-visible
                     ${isActive ? '' : 'transition-[width,height] duration-200'}`}
                 >
                   <Icon
                     className={`shrink-0 relative z-30 transition-colors duration-200
                       ${isActive
-                        ? 'text-[#35D4FF] drop-shadow-[0_0_8px_rgba(53,212,255,0.6)]'
-                        : 'text-[#C7CEDB] group-hover:text-white'}`}
+                        ? 'text-emerald-400 drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]'
+                        : 'text-zinc-400 group-hover:text-white'}`}
                     style={{ width: size * 0.44, height: size * 0.44 }}
                   />
 
@@ -310,8 +218,8 @@ export default function Navbar({ scrolled }: NavbarProps) {
                   {isActive && (
                     <span
                       className="absolute -bottom-2 left-1/2 -translate-x-1/2 z-30
-                        w-1 h-1 rounded-full bg-[#35D4FF]
-                        shadow-[0_0_6px_rgba(53,212,255,0.9)]"
+                        w-1 h-1 rounded-full bg-emerald-400
+                        shadow-[0_0_6px_rgba(16,185,129,0.8)]"
                     />
                   )}
                 </button>
@@ -326,8 +234,8 @@ export default function Navbar({ scrolled }: NavbarProps) {
         className={`md:hidden fixed top-0 left-0 right-0 z-50 transition-all duration-300
           ${scrolled ? 'border-b border-border/40' : 'border-transparent'}`}
         style={{
-          background: scrolled ? 'rgba(3,7,18,0.75)' : 'transparent',
-          backdropFilter: scrolled ? 'blur(16px)' : 'none',
+          background: scrolled ? 'rgba(12,12,15,0.8)' : 'transparent',
+          backdropFilter: scrolled ? 'blur(16px) saturate(1.3)' : 'none',
         }}
       >
         <div className="flex items-center justify-end px-4 h-14">
@@ -335,7 +243,7 @@ export default function Navbar({ scrolled }: NavbarProps) {
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-xl text-muted-foreground hover:text-foreground
-                hover:bg-white/10 transition-colors"
+                hover:bg-white/[0.06] transition-colors"
             >
               <div className="relative w-5 h-5">
                 <Menu
@@ -354,31 +262,19 @@ export default function Navbar({ scrolled }: NavbarProps) {
         </div>
       </nav>
 
-      {/* Mobile dropdown — liquid glass */}
+      {/* Mobile dropdown */}
       {mobileVisible && (
         <div
           className={`md:hidden fixed top-14 left-0 right-0 z-40 mx-3 mt-1 rounded-2xl
             overflow-hidden transition-all duration-300 origin-top
             ${mobileMenuOpen ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-95'}`}
           style={{
-            boxShadow: '0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.10)',
+            background: 'rgba(12,12,15,0.88)',
+            backdropFilter: 'blur(20px) saturate(1.3)',
+            border: '1px solid rgba(255,255,255,0.06)',
+            boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
           }}
         >
-          {/* Glass layers for mobile dropdown */}
-          <div
-            className="absolute inset-0 z-0"
-            style={{
-              backdropFilter: 'blur(20px)',
-              background: 'rgba(3,7,18,0.80)',
-            }}
-          />
-          <div
-            className="absolute inset-0 z-10 pointer-events-none"
-            style={{
-              boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.08)',
-            }}
-          />
-
           <div className="relative z-20 px-3 py-3 space-y-0.5">
             {navItems.map(item => {
               const isActive = activeSection === item.id;
@@ -390,13 +286,13 @@ export default function Navbar({ scrolled }: NavbarProps) {
                   className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium
                     transition-all duration-200 flex items-center gap-3
                     ${isActive
-                      ? 'bg-white/8 text-white border border-white/10'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-white/6'}`}
+                      ? 'bg-emerald-500/8 text-white border border-emerald-500/15'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.04]'}`}
                 >
                   <span
                     className={`w-1.5 h-1.5 rounded-full shrink-0
                       ${isActive
-                        ? 'bg-gradient-to-r from-cyan-400 to-blue-400'
+                        ? 'bg-emerald-400'
                         : 'bg-transparent'}`}
                   />
                   {Icon && (
@@ -404,7 +300,7 @@ export default function Navbar({ scrolled }: NavbarProps) {
                       size={15}
                       className={
                         isActive
-                          ? 'text-cyan-400'
+                          ? 'text-emerald-400'
                           : 'text-muted-foreground'
                       }
                     />
@@ -416,9 +312,6 @@ export default function Navbar({ scrolled }: NavbarProps) {
           </div>
         </div>
       )}
-
-      {/* SVG glass distortion filter definition */}
-      <GlassFilter />
     </>
   );
 }

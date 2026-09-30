@@ -21,3 +21,5 @@ dist-ssr
 *.sln
 *.sw?
 .env
+.agents/skills/design-taste-frontend/SKILL.md
+skills-lock.json

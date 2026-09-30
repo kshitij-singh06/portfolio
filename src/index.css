@@ -68,13 +68,13 @@ body {
 
 /* Selection styling */
 ::selection {
-  background: rgba(6, 182, 212, 0.25);
+  background: rgba(16, 185, 129, 0.2);
   color: hsl(var(--foreground));
 }
 
 /* Scrollbar styling */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -84,7 +84,6 @@ body {
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--border));
   border-radius: 8px;
-  border: 2px solid hsl(var(--background));
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -95,42 +94,42 @@ body {
 
 @layer base {
   :root {
-    /* Dark mode — deep navy base, cyan primary, distinct surface layers */
-    --background: 224 71% 4%;
-    --foreground: 213 31% 91%;
+    /* Deep zinc-charcoal base with emerald accent */
+    --background: 240 6% 6%;
+    --foreground: 210 17% 88%;
 
-    /* Card: slightly lighter than background for depth */
-    --card: 222 60% 7%;
-    --card-foreground: 213 31% 91%;
+    /* Card: slightly elevated from background */
+    --card: 240 5% 9%;
+    --card-foreground: 210 17% 88%;
 
-    --popover: 222 60% 7%;
-    --popover-foreground: 213 31% 91%;
+    --popover: 240 5% 9%;
+    --popover-foreground: 210 17% 88%;
 
-    /* Primary: Cyan — matches the cyan-400/500 accent identity */
-    --primary: 190 95% 45%;
-    --primary-foreground: 220 40% 8%;
+    /* Primary: Emerald — sharp, confident, not AI-purple */
+    --primary: 160 84% 39%;
+    --primary-foreground: 240 6% 6%;
 
-    /* Secondary: Elevated surface — noticeably lighter than card */
-    --secondary: 217 33% 14%;
-    --secondary-foreground: 213 31% 85%;
+    /* Secondary: Elevated surface */
+    --secondary: 240 4% 14%;
+    --secondary-foreground: 210 14% 80%;
 
-    /* Muted: Mid-level surface for chips, badges, inactive states */
-    --muted: 220 28% 11%;
-    --muted-foreground: 215 20% 55%;
+    /* Muted: Mid-level surface */
+    --muted: 240 4% 12%;
+    --muted-foreground: 220 9% 50%;
 
-    /* Accent: Tinted highlight surface — visually distinct from muted */
-    --accent: 210 50% 16%;
-    --accent-foreground: 190 95% 75%;
+    /* Accent: Tinted highlight */
+    --accent: 160 30% 12%;
+    --accent-foreground: 160 84% 60%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 20% 98%;
 
-    /* Border: Subtle but visible, cooler than before */
-    --border: 217 28% 17%;
-    --input: 217 28% 17%;
-    --ring: 190 95% 45%;
+    /* Border: Subtle zinc edge */
+    --border: 240 4% 16%;
+    --input: 240 4% 16%;
+    --ring: 160 84% 39%;
 
-    --chart-1: 190 95% 45%;
+    --chart-1: 160 84% 39%;
     --chart-2: 217 91% 60%;
     --chart-3: 142 76% 36%;
     --chart-4: 280 65% 60%;

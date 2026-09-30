@@ -28,25 +28,25 @@ export default function Hero() {
       // Initial setup - hide elements
       gsap.set([titleRef.current, subtitleRef.current, descriptionRef.current, buttonsRef.current, socialsRef.current], {
         opacity: 0,
-        y: 100,
+        y: 60,
       });
-      gsap.set(profileRef.current, { opacity: 0, scale: 0.5 });
+      gsap.set(profileRef.current, { opacity: 0, scale: 0.85, y: 30 });
 
       // Master timeline for hero entrance
       const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
 
-      // Profile picture entrance (no rotation)
       tl.to(profileRef.current, {
         opacity: 1,
         scale: 1,
-        duration: 0.8,
+        y: 0,
+        duration: 1,
         ease: 'power3.out',
       })
         .to(titleRef.current, {
           opacity: 1,
           y: 0,
-          duration: 0.8,
-        }, '-=0.4')
+          duration: 0.9,
+        }, '-=0.6')
         .to(subtitleRef.current, {
           opacity: 1,
           y: 0,
@@ -67,7 +67,6 @@ export default function Hero() {
           y: 0,
           duration: 0.6,
         }, '-=0.2');
-
 
     }, containerRef);
 
@@ -101,40 +100,43 @@ export default function Hero() {
     <section
       id="hero"
       ref={containerRef}
-      className="min-h-screen flex items-center justify-center px-6 sm:px-10 lg:px-16 pt-16 pb-8 relative overflow-hidden bg-background"
+      className="lg:min-h-[100dvh] flex items-center px-6 sm:px-10 lg:px-16 pt-24 pb-20 lg:pt-20 lg:pb-12 relative overflow-hidden bg-background"
     >
       <style>{`@keyframes heroCursorBlink { 0%,100%{opacity:1} 50%{opacity:0} }`}</style>
-      <div className="absolute inset-0 pointer-events-none opacity-60 dark:opacity-55">
-        <SmokeBackground smokeColor="#6d28d9" className="w-full h-full block" />
+      <div className="absolute inset-0 pointer-events-none opacity-40">
+        <SmokeBackground smokeColor="#059669" className="w-full h-full block" />
       </div>
 
-      {/* Dark mode: Reverted to original background layout */}
-      <div className="absolute inset-0 hidden dark:block bg-gradient-to-br from-background/80 via-background/65 to-background/75 pointer-events-none" />
-      
-      {/* Light mode: warm off-white background, subtle neutral overlay */}
-      <div className="absolute inset-0 dark:hidden bg-background/80 pointer-events-none" />
-      <div className="absolute inset-0 dark:hidden bg-gradient-to-br from-white/60 via-transparent to-sky-50/20 pointer-events-none" />
+      {/* Overlay gradient */}
+      <div className="absolute inset-0 bg-gradient-to-br from-background/90 via-background/70 to-background/80 pointer-events-none" />
 
-      <div className="max-w-[1100px] mx-auto w-full relative z-10 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+      {/* Subtle grain texture via noise */}
+      <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
+        style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\'/%3E%3C/svg%3E")', backgroundRepeat: 'repeat', backgroundSize: '128px 128px' }}
+      />
+
+      <div className="max-w-[1200px] mx-auto w-full relative z-10 grid lg:grid-cols-[1.2fr_1fr] gap-12 lg:gap-16 items-center">
         {/* Left Side: Text Content */}
         <div className="flex flex-col items-center lg:items-start text-center lg:text-left order-2 lg:order-1">
+          {/* Role badge */}
+          <span
+            ref={subtitleRef}
+            className="inline-flex items-center px-3.5 py-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/5 text-emerald-400 text-sm font-medium backdrop-blur-sm mb-6"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2" />
+            {displayedTitle}
+            <span
+              className="ml-0.5 inline-block w-0.5 h-4 bg-emerald-400"
+              style={{ animation: 'heroCursorBlink 1.06s step-end infinite' }}
+            />
+          </span>
+
           <h1
             ref={titleRef}
-            className="text-5xl sm:text-6xl lg:text-7xl font-bold text-indigo-700 dark:text-cyan-400 mb-6 leading-[1.2] pb-2 transition-all duration-700 ease-out"
+            className="text-5xl sm:text-6xl lg:text-[4.25rem] font-heading font-bold text-foreground mb-6 leading-[1.1] tracking-tight"
           >
             {personalInfo.name}
           </h1>
-
-          <span
-            ref={subtitleRef}
-            className="inline-flex items-center px-4 py-1.5 rounded-full border border-border bg-muted/30 text-muted-foreground text-sm font-medium backdrop-blur-sm mb-4 justify-center lg:justify-start"
-          >
-            {displayedTitle}
-          <span
-            className="ml-0.5 inline-block w-0.5 h-4 bg-cyan-400"
-            style={{ animation: 'heroCursorBlink 1.06s step-end infinite' }}
-          />
-          </span>
 
           <p
             ref={descriptionRef}
@@ -143,7 +145,7 @@ export default function Hero() {
             {personalInfo.description}
           </p>
 
-          {/* Buttons + Socials — single row */}
+          {/* Buttons + Socials */}
           <div
             ref={buttonsRef}
             className="flex flex-wrap items-center justify-center lg:justify-start gap-3"
@@ -151,7 +153,7 @@ export default function Hero() {
             {/* PRIMARY */}
             <Button
               onClick={() => scrollToSection('projects')}
-              className="bg-indigo-600 dark:bg-cyan-500 text-white hover:bg-indigo-500 dark:hover:bg-cyan-400 px-7 py-5 text-sm font-semibold rounded-full transition-all hover:scale-105 shadow-lg shadow-indigo-500/20 dark:shadow-cyan-500/25 border-0"
+              className="bg-emerald-500 text-background hover:bg-emerald-400 px-7 py-5 text-sm font-semibold rounded-full transition-all hover:scale-[1.03] active:scale-[0.98] shadow-lg shadow-emerald-500/20 border-0"
             >
               <FolderOpen className="w-4 h-4 mr-2" />
               View Work
@@ -161,7 +163,7 @@ export default function Hero() {
             <Button
               variant="outline"
               asChild
-              className="border-cyan-500/50 text-cyan-600 dark:text-cyan-400 bg-cyan-500/5 hover:bg-cyan-500/15 hover:border-cyan-500/80 px-7 py-5 text-sm font-semibold rounded-full transition-all hover:scale-105 backdrop-blur-sm"
+              className="border-border/80 text-foreground/80 bg-white/[0.03] hover:bg-white/[0.06] hover:border-emerald-500/30 hover:text-foreground px-7 py-5 text-sm font-semibold rounded-full transition-all hover:scale-[1.03] active:scale-[0.98] backdrop-blur-sm"
             >
               <a href={personalInfo.resume} target="_blank" rel="noopener noreferrer">
                 <Download className="w-4 h-4 mr-2" />
@@ -180,7 +182,7 @@ export default function Hero() {
                   href={social.href}
                   target={social.href.startsWith('mailto') ? undefined : '_blank'}
                   rel="noopener noreferrer"
-                  className="p-2.5 bg-muted/30 border border-border rounded-xl hover:bg-muted/50 hover:border-primary/20 transition-all duration-300 hover:scale-110 hover:-translate-y-0.5"
+                  className="p-2.5 bg-white/[0.03] border border-border/60 rounded-xl hover:bg-white/[0.06] hover:border-emerald-500/20 transition-all duration-300 hover:scale-110 hover:-translate-y-0.5"
                 >
                   <social.Icon className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" />
                 </a>
@@ -189,27 +191,28 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Right Side: Profile & Floats */}
+        {/* Right Side: Profile */}
         <div className="flex flex-col items-center justify-center relative order-1 lg:order-2">
           <div ref={profileRef} className="relative">
-            {/* Profile Picture */}
             <div className="relative group cursor-pointer z-10">
-              <div className="absolute -inset-2 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full blur opacity-25 group-hover:opacity-60 transition duration-1000 group-hover:duration-300"></div>
-              <div className="relative w-44 h-44 sm:w-56 sm:h-56 lg:w-72 lg:h-72 rounded-full overflow-hidden border-4 border-border ring-[6px] ring-background shadow-2xl">
+              {/* Soft glow behind photo */}
+              <div className="absolute -inset-3 bg-emerald-500/15 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition duration-700" />
+              <div className="relative w-48 h-48 sm:w-60 sm:h-60 lg:w-72 lg:h-72 rounded-2xl overflow-hidden border border-border/60 shadow-2xl shadow-black/40">
                 <img
                   src="/profile.webp"
                   alt={personalInfo.name}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  fetchpriority="high"
+                  fetchPriority="high"
                   loading="eager"
                   decoding="async"
                   onError={(e) => {
                     e.currentTarget.src = 'https://placehold.co/600x400';
                   }}
                 />
+                {/* Subtle gradient overlay on photo */}
+                <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent pointer-events-none" />
               </div>
             </div>
-
           </div>
         </div>
       </div>

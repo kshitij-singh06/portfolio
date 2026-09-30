@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import emailjs from '@emailjs/browser';
 import { Mail, MapPin, Send, Loader2, CheckCircle2, ArrowUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { socialLinks, personalInfo } from '../data';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -20,18 +19,18 @@ export default function Contact() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo(headingRef.current, { y: 100, opacity: 0 }, {
+      gsap.fromTo(headingRef.current, { y: 60, opacity: 0 }, {
         y: 0, opacity: 1, duration: 1, ease: 'power4.out',
         scrollTrigger: { trigger: headingRef.current, start: 'top 85%', toggleActions: 'play none none reverse' },
       });
 
-      gsap.fromTo(leftRef.current, { x: -100, opacity: 0 }, {
-        x: 0, opacity: 1, duration: 1, ease: 'power3.out',
+      gsap.fromTo(leftRef.current, { y: 40, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.8, ease: 'power3.out',
         scrollTrigger: { trigger: leftRef.current, start: 'top 80%', toggleActions: 'play none none reverse' },
       });
 
-      gsap.fromTo(rightRef.current, { x: 100, opacity: 0 }, {
-        x: 0, opacity: 1, duration: 1, ease: 'power3.out',
+      gsap.fromTo(rightRef.current, { y: 40, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.8, delay: 0.1, ease: 'power3.out',
         scrollTrigger: { trigger: rightRef.current, start: 'top 80%', toggleActions: 'play none none reverse' },
       });
 
@@ -73,61 +72,60 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" ref={sectionRef} className="py-32 px-4 sm:px-6 lg:px-8 bg-background relative overflow-hidden">
+    <section id="contact" ref={sectionRef} className="py-24 md:py-32 px-6 sm:px-8 lg:px-16 bg-background relative overflow-hidden">
 
-
-
-      <div className="max-w-6xl mx-auto relative z-10">
-        <div ref={headingRef} className="text-center mb-16">
-          <h2 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-foreground mb-6">
-            Get In <span className="text-indigo-700 dark:text-cyan-400">Touch</span>
+      <div className="max-w-[1200px] mx-auto relative z-10">
+        <div ref={headingRef} className="mb-16">
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-bold text-foreground mb-4 tracking-tight">
+            Get In Touch
           </h2>
-          <div className="w-24 h-1 bg-indigo-600 dark:bg-cyan-500 mx-auto"></div>
+          <p className="text-muted-foreground text-base lg:text-lg max-w-md">
+            Open to new opportunities, collaborations, and interesting projects
+          </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-12">
+        <div className="grid md:grid-cols-2 gap-12 lg:gap-16">
           <div ref={leftRef}>
             {/* Availability badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-green-600/15 dark:bg-green-500/10 border border-green-600/40 dark:border-green-500/30 text-green-700 dark:text-green-400 text-sm font-medium mb-5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/8 border border-emerald-500/20 text-emerald-400 text-sm font-medium mb-8">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
-              Open to internships &amp; freelance opportunities
+              Open to internships & freelance
             </div>
 
-            <h3 className="text-3xl font-bold text-foreground dark:text-foreground mb-6">Let's Connect</h3>
-            <p className="text-lg text-foreground/70 dark:text-muted-foreground mb-8">I'm always open to new opportunities, collaborations, and interesting projects. Feel free to reach out — I respond within 24 hours.</p>
-
-            <div className="space-y-4">
-              <a href={`mailto:${personalInfo.email}`} className="contact-item flex items-center gap-4 p-4 bg-background/60 dark:bg-muted/30 border border-border/70 dark:border-border rounded-xl hover:border-indigo-400/50 dark:hover:border-cyan-500/50 hover:bg-indigo-50 dark:hover:bg-cyan-500/5 transition-all group">
-                <div className="p-3 bg-background dark:bg-muted rounded-lg group-hover:bg-indigo-100 dark:group-hover:bg-cyan-500/20 transition-colors">
-                  <Mail className="w-5 h-5 text-foreground/60 dark:text-muted-foreground group-hover:text-indigo-700 dark:group-hover:text-cyan-400" />
+            <div className="space-y-3">
+              <a href={`mailto:${personalInfo.email}`} className="contact-item flex items-center gap-4 p-4 bg-white/[0.02] border border-border/50 rounded-xl hover:border-emerald-500/20 hover:bg-emerald-500/[0.03] transition-all group">
+                <div className="p-3 bg-white/[0.04] rounded-lg group-hover:bg-emerald-500/10 transition-colors">
+                  <Mail className="w-5 h-5 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
                 </div>
                 <div>
-                  <p className="text-sm text-foreground/60 dark:text-muted-foreground">Email</p>
-                  <p className="text-foreground group-hover:text-indigo-700 dark:group-hover:text-cyan-400 transition-colors font-medium">{personalInfo.email}</p>
+                  <p className="text-sm text-muted-foreground">Email</p>
+                  <p className="text-foreground group-hover:text-emerald-400 transition-colors font-medium">{personalInfo.email}</p>
                 </div>
               </a>
 
-              <div className="contact-item flex items-center gap-4 p-4 bg-background/60 dark:bg-muted/30 border border-border/70 dark:border-border rounded-xl">
-                <div className="p-3 bg-background dark:bg-muted rounded-lg"><MapPin className="w-5 h-5 text-foreground/60 dark:text-muted-foreground" /></div>
+              <div className="contact-item flex items-center gap-4 p-4 bg-white/[0.02] border border-border/50 rounded-xl">
+                <div className="p-3 bg-white/[0.04] rounded-lg">
+                  <MapPin className="w-5 h-5 text-muted-foreground" />
+                </div>
                 <div>
-                  <p className="text-sm text-foreground/60 dark:text-muted-foreground">Location</p>
+                  <p className="text-sm text-muted-foreground">Location</p>
                   <p className="text-foreground font-medium">{personalInfo.location}</p>
                 </div>
               </div>
             </div>
 
             <div className="mt-8">
-              <p className="text-foreground/70 dark:text-muted-foreground mb-4 font-medium">Find me online</p>
+              <p className="text-muted-foreground mb-4 text-sm font-medium tracking-wide">Find me online</p>
               <div className="flex gap-3">
                 {socialLinks.map((link, i) => {
                   if (link.label === "Email") return null;
                   return (
                     <a key={i} href={link.href} target="_blank" rel="noopener noreferrer"
-                      className="contact-item p-3 bg-background/60 dark:bg-muted dark:border-border border border-border/70 rounded-lg hover:bg-indigo-100 dark:hover:bg-cyan-500/20 hover:border-indigo-400/50 dark:hover:border-cyan-500/50 hover:scale-110 transition-all">
-                      <link.Icon className="w-5 h-5 text-foreground/60 dark:text-muted-foreground hover:text-indigo-700 dark:hover:text-cyan-400" />
+                      className="contact-item p-3 bg-white/[0.02] border border-border/50 rounded-lg hover:bg-emerald-500/[0.06] hover:border-emerald-500/20 hover:scale-110 transition-all active:scale-95">
+                      <link.Icon className="w-5 h-5 text-muted-foreground hover:text-emerald-400 transition-colors" />
                     </a>
                   );
                 })}
@@ -136,59 +134,57 @@ export default function Contact() {
           </div>
 
           <div ref={rightRef}>
-            <Card className="bg-card/80 dark:bg-card border-border/70 dark:border-border backdrop-blur-sm overflow-hidden">
-              <div className="h-1 bg-indigo-600 dark:bg-cyan-500"></div>
-              <CardHeader><CardTitle className="text-xl font-bold text-foreground dark:text-foreground">Send a Message</CardTitle></CardHeader>
-              <CardContent>
-                <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
+            <div className="rounded-2xl border border-border/50 bg-white/[0.02] overflow-hidden">
+              {/* Accent bar */}
+              <div className="h-px bg-gradient-to-r from-emerald-500/60 via-emerald-500/20 to-transparent" />
+              <div className="p-6 sm:p-8">
+                <h3 className="text-lg font-bold text-foreground mb-6">Send a Message</h3>
+                <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
                   <input type="hidden" name="title" value="Portfolio Inquiry" />
                   <div>
-                    <label htmlFor="user_name" className="block text-sm font-medium text-foreground/70 dark:text-muted-foreground mb-2">Name</label>
+                    <label htmlFor="user_name" className="block text-sm font-medium text-muted-foreground mb-2">Name</label>
                     <input required type="text" id="user_name" name="name"
-                      className="w-full px-4 py-3 bg-background/60 dark:bg-background border border-border/70 dark:border-border rounded-lg text-foreground placeholder-foreground/50 dark:placeholder-muted-foreground focus:outline-none focus:border-indigo-400/60 dark:focus:border-cyan-500/50 focus:bg-background dark:focus:bg-white/[0.02] transition-all"
+                      className="w-full px-4 py-3 bg-white/[0.03] border border-border/50 rounded-lg text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-emerald-500/40 focus:bg-white/[0.04] transition-all"
                       placeholder="Your name" />
                   </div>
                   <div>
-                    <label htmlFor="user_email" className="block text-sm font-medium text-foreground/70 dark:text-muted-foreground mb-2">Email</label>
+                    <label htmlFor="user_email" className="block text-sm font-medium text-muted-foreground mb-2">Email</label>
                     <input required type="email" id="user_email" name="email"
-                      className="w-full px-4 py-3 bg-background/60 dark:bg-background border border-border/70 dark:border-border rounded-lg text-foreground placeholder-foreground/50 dark:placeholder-muted-foreground focus:outline-none focus:border-indigo-400/60 dark:focus:border-cyan-500/50 focus:bg-background dark:focus:bg-white/[0.02] transition-all"
+                      className="w-full px-4 py-3 bg-white/[0.03] border border-border/50 rounded-lg text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-emerald-500/40 focus:bg-white/[0.04] transition-all"
                       placeholder="your.email@example.com" />
                   </div>
                   <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-foreground/70 dark:text-muted-foreground mb-2">Message</label>
+                    <label htmlFor="message" className="block text-sm font-medium text-muted-foreground mb-2">Message</label>
                     <textarea required id="message" name="message" rows={4}
-                      className="w-full px-4 py-3 bg-background/60 dark:bg-background border border-border/70 dark:border-border rounded-lg text-foreground placeholder-foreground/50 dark:placeholder-muted-foreground focus:outline-none focus:border-indigo-400/60 dark:focus:border-cyan-500/50 focus:bg-background dark:focus:bg-white/[0.02] transition-all resize-none"
-                      placeholder="Your message..."></textarea>
+                      className="w-full px-4 py-3 bg-white/[0.03] border border-border/50 rounded-lg text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-emerald-500/40 focus:bg-white/[0.04] transition-all resize-none"
+                      placeholder="Your message..." />
                   </div>
                   <Button type="submit" disabled={isSubmitting}
-                    className={`w-full font-semibold transition-all ${submitStatus === 'success' ? 'bg-green-500 hover:bg-green-600 text-white' : submitStatus === 'error' ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-white hover:bg-white/90 text-gray-900'}`}>
+                    className={`w-full font-semibold transition-all active:scale-[0.98] ${submitStatus === 'success' ? 'bg-emerald-500 hover:bg-emerald-400 text-background' : submitStatus === 'error' ? 'bg-red-500 hover:bg-red-400 text-white' : 'bg-emerald-500 hover:bg-emerald-400 text-background'}`}>
                     {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending...</> :
                       submitStatus === 'success' ? <><CheckCircle2 className="w-4 h-4 mr-2" />Sent!</> :
                         submitStatus === 'error' ? 'Try Again' : <><Send className="w-4 h-4 mr-2" />Send Message</>}
                   </Button>
                 </form>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="mt-20 text-center relative z-10">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-600/15 dark:bg-green-500/10 border border-green-600/40 dark:border-green-500/20 text-green-700 dark:text-green-400 text-xs font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-600 dark:bg-green-500 animate-pulse" />
-            Open to Work
-          </span>
+      {/* Footer */}
+      <div className="mt-24 pt-8 border-t border-border/30 max-w-[1200px] mx-auto relative z-10">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-sm text-muted-foreground/50">© {new Date().getFullYear()} {personalInfo.name}</p>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex items-center gap-2 rounded-full border border-border/50 bg-white/[0.02] px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-white/[0.04] hover:border-emerald-500/20 transition-all active:scale-95"
+          >
+            <ArrowUp className="w-3.5 h-3.5" />
+            Back to top
+          </button>
         </div>
-        <p className="text-foreground/60 dark:text-muted-foreground/60">© {new Date().getFullYear()} {personalInfo.name}</p>
-        <button
-          type="button"
-          onClick={scrollToTop}
-          className="mt-5 inline-flex items-center gap-2 rounded-full border border-border/70 dark:border-border bg-background/60 dark:bg-muted/30 px-4 py-2 text-sm text-foreground hover:bg-background dark:hover:bg-muted/50 hover:border-indigo-400/50 dark:hover:border-primary/30 transition-all"
-        >
-          <ArrowUp className="w-4 h-4" />
-          Back to top
-        </button>
       </div>
     </section>
   );

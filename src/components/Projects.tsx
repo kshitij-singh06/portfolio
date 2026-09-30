@@ -6,11 +6,11 @@ import {
   memo,
   CSSProperties,
 } from 'react';
-import { Github, ExternalLink, ChevronLeft, ChevronRight, ChevronDown, X, Bug, Terminal, Cpu, Layers, Zap, Rocket } from 'lucide-react';
+import { Github, ExternalLink, ChevronLeft, ChevronRight, ChevronDown, X, Terminal, Layers, Zap, Rocket } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { projects, projectDetails, ArchLayer } from '../data';
-import { AnimatedText } from './ui/AnimatedText';
+
 import { motion, AnimatePresence } from 'framer-motion';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -23,7 +23,7 @@ type RGB = { r: number; g: number; b: number };
 // Draws the image onto a tiny canvas and averages all non-dark pixels.
 function sampleDominantColor(src: string): Promise<RGB> {
   return new Promise((resolve) => {
-    const fallback: RGB = { r: 14, g: 165, b: 233 }; // sky default
+    const fallback: RGB = { r: 16, g: 185, b: 129 }; // emerald default
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
@@ -399,8 +399,8 @@ export default function Projects() {
   const [cardW, setCardW] = useState(360);
   // Dominant color for each project (keyed by image src)
   const colorCache = useRef<Record<string, RGB>>({});
-  const [glowColor, setGlowColor] = useState<RGB>({ r: 99, g: 102, b: 241 });
-  const [prevGlowColor, setPrevGlowColor] = useState<RGB>({ r: 99, g: 102, b: 241 });
+  const [glowColor, setGlowColor] = useState<RGB>({ r: 16, g: 185, b: 129 });
+  const [prevGlowColor, setPrevGlowColor] = useState<RGB>({ r: 16, g: 185, b: 129 });
 
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
@@ -543,7 +543,7 @@ export default function Projects() {
       id="projects"
       ref={sectionRef}
       style={{
-        padding: '0px 12px 48px',
+        padding: '24px 24px 48px',
         background: 'hsl(var(--background))',
         position: 'relative',
         overflow: 'hidden',
@@ -584,29 +584,28 @@ export default function Projects() {
       <div
         ref={headingRef}
         style={{
-          textAlign: 'center', marginBottom: 'clamp(48px, 8vw, 80px)',
+          marginBottom: 'clamp(48px, 8vw, 72px)',
           opacity: 0,
           position: 'relative',
           zIndex: 2,
+          maxWidth: '1200px',
+          marginLeft: 'auto',
+          marginRight: 'auto',
+          paddingLeft: '8px',
         }}
       >
-        <AnimatedText
-          text="Projects"
-          textClassName="text-foreground drop-shadow-md"
-          underlineClassName="-bottom-4 sm:-bottom-6"
+        <h2
+          className="font-heading"
           style={{
-            fontSize: 'clamp(2.4rem, 6vw, 4rem)',
-            fontWeight: 800,
+            fontSize: 'clamp(2.2rem, 5vw, 3.5rem)',
+            fontWeight: 700,
             letterSpacing: '-0.025em',
             color: 'hsl(var(--foreground))',
-            textShadow: `0 0 18px rgba(${gc}, 0.2)`,
             lineHeight: 1.1,
           }}
-          underlineStyle={{ color: 'hsl(var(--foreground))' }}
-        />
-
-
-
+        >
+          Projects
+        </h2>
       </div>
 
       {/* ── 3-D stage ── */}
@@ -693,12 +692,11 @@ export default function Projects() {
 
       <p
         style={{
-          color: '#64748b',
-          fontSize: '0.88rem', maxWidth: '440px',
-          margin: '24px auto 0', lineHeight: 1.65,
-          textAlign: 'center', opacity: 0.8
+          color: '#4b5563',
+          fontSize: '0.82rem', maxWidth: '440px',
+          margin: '20px auto 0', lineHeight: 1.65,
+          textAlign: 'center',
         }}
-        className="animate-pulse duration-1000"
       >
         Drag, swipe, or use arrow keys to explore
       </p>

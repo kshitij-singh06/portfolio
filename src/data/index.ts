@@ -28,8 +28,8 @@ export const skillDomains = [
     {
         domain: 'AI & Data Science',
         categories: [
-            { title: 'Machine Learning', icon: Cpu, skills: ['PyTorch', 'TensorFlow', 'scikit-learn', 'XGBoost', 'Pandas', 'NumPy'] },
-            { title: 'Data Science', icon: BarChart3, skills: ['R', 'Matplotlib', 'Seaborn', 'Power BI', 'Tableau', 'Airflow', 'dbt', 'Snowflake'] },
+            { title: 'Machine Learning', icon: Cpu, skills: ['scikit-learn', 'XGBoost', 'LightGBM', 'Streamlit', 'Pandas', 'NumPy'] },
+            { title: 'Data Science', icon: BarChart3, skills: ['Matplotlib', 'Seaborn', 'Power BI', 'Tableau', 'Airflow', 'dbt', 'Snowflake'] },
         ],
     },
     {

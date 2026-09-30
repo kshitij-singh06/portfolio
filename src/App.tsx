@@ -28,7 +28,7 @@ function MainPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-emerald-500/20">
       <Navbar scrolled={scrolled} />
       <Hero />
       <Suspense fallback={null}>
@@ -65,58 +65,34 @@ function App() {
           <motion.div
             key="loader"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -40, filter: "blur(10px)" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: -30, filter: "blur(12px)" }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="fixed inset-0 bg-background flex flex-col items-center justify-center z-[9999]"
           >
             <div className="relative flex flex-col items-center">
-              {/* Spinning Logo Boxes */}
+              {/* Geometric mark */}
               <motion.div
-                initial={{ scale: 0.5, opacity: 0 }}
+                initial={{ scale: 0.6, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
-                className="w-16 h-16 mb-8 relative flex items-center justify-center"
+                className="mb-8 relative"
               >
-                <motion.div
-                  className="absolute inset-0 border-[3px] border-cyan-500/80 rounded-xl"
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                />
-                <motion.div
-                  className="absolute inset-0 border-[3px] border-blue-500/80 rounded-xl"
-                  animate={{ rotate: -360 }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                  style={{ scale: 0.75 }}
-                />
-                <div className="absolute font-black text-xl tracking-tighter bg-gradient-to-br from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-                  KS
+                <div className="w-14 h-14 border-2 border-emerald-500/60 rounded-lg relative flex items-center justify-center">
+                  <motion.div
+                    className="absolute inset-0 border-2 border-emerald-400/40 rounded-lg"
+                    animate={{ rotate: 90 }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                  />
+                  <span className="font-heading font-bold text-lg tracking-tight text-emerald-400">
+                    KS
+                  </span>
                 </div>
               </motion.div>
 
-              {/* Typed Text Loader */}
-              <div className="flex gap-1 text-sm tracking-[0.3em] text-foreground/80 font-bold">
-                {"LOADING".split('').map((char, i) => (
-                  <motion.span
-                    key={i}
-                    initial={{ opacity: 0.2, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.5,
-                      delay: i * 0.05,
-                      repeat: Infinity,
-                      repeatType: "reverse",
-                      repeatDelay: 1,
-                    }}
-                  >
-                    {char === " " ? "\u00A0" : char}
-                  </motion.span>
-                ))}
-              </div>
-
               {/* Progress Line */}
-              <div className="w-48 h-1 mt-6 bg-secondary overflow-hidden rounded-full relative">
+              <div className="w-40 h-[2px] bg-secondary overflow-hidden rounded-full relative">
                 <motion.div
-                  className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-cyan-500 to-blue-500"
+                  className="absolute left-0 top-0 bottom-0 bg-emerald-500"
                   initial={{ width: "0%" }}
                   animate={{ width: "100%" }}
                   transition={{ duration: 1.3, ease: "circInOut" }}
