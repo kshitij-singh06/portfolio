@@ -43,21 +43,66 @@ export default function Navbar({ scrolled }: NavbarProps) {
     })),
   ];
 
-  // Track active section via IntersectionObserver
+  // Track active section via IntersectionObserver.
+  // Sections are lazy-loaded, so we use a MutationObserver to attach
+  // the IntersectionObserver as each section appears in the DOM.
   useEffect(() => {
-    const observer = new IntersectionObserver(
+    const sectionIds = new Set(navItems.map(n => n.id));
+    const observed = new Set<Element>();
+
+    const intersectionObserver = new IntersectionObserver(
       entries => {
+        // Find the topmost entry that is intersecting
+        let topEntry: IntersectionObserverEntry | null = null;
         entries.forEach(entry => {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
+          if (entry.isIntersecting) {
+            if (
+              !topEntry ||
+              entry.boundingClientRect.top < topEntry.boundingClientRect.top
+            ) {
+              topEntry = entry;
+            }
+          }
         });
+        if (topEntry) {
+          setActiveSection((topEntry as IntersectionObserverEntry).target.id);
+        }
       },
-      { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
+      { rootMargin: '0px 0px -60% 0px', threshold: 0 }
     );
-    navItems.forEach(({ id }) => {
+
+    // Observe a section element if we haven't already
+    const tryObserve = (el: Element) => {
+      if (el.id && sectionIds.has(el.id) && !observed.has(el)) {
+        observed.add(el);
+        intersectionObserver.observe(el);
+      }
+    };
+
+    // Observe any sections already in the DOM
+    sectionIds.forEach(id => {
       const el = document.getElementById(id);
-      if (el) observer.observe(el);
+      if (el) tryObserve(el);
     });
-    return () => observer.disconnect();
+
+    // Watch for lazy-loaded sections appearing later
+    const mutationObserver = new MutationObserver(mutations => {
+      for (const mutation of mutations) {
+        mutation.addedNodes.forEach(node => {
+          if (node instanceof HTMLElement) {
+            tryObserve(node);
+            // Also check children (the section might be nested inside)
+            node.querySelectorAll<HTMLElement>('[id]').forEach(tryObserve);
+          }
+        });
+      }
+    });
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      intersectionObserver.disconnect();
+      mutationObserver.disconnect();
+    };
   }, []);
 
   // Mobile menu animation
