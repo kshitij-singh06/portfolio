@@ -21,6 +21,62 @@ export interface ProjectDetail {
 }
 
 export const projectDetails: Record<string, ProjectDetail> = {
+  'Kanban Sync – Real-Time Collaborative Board': {
+    title: 'Kanban Sync — Real-Time Collaborative Kanban Board',
+    paragraphs: [
+      'Kanban Sync lets multiple users collaborate on the same board simultaneously — edits, card drags, and comments appear instantly across every connected client with zero conflicts. Built on Yjs CRDTs, the app stays fully functional offline and merges all changes seamlessly when connectivity returns.',
+      'The core engineering challenge was bridging Yjs\'s mutable CRDT model with React\'s immutable render cycle. A custom useYjsBoard hook uses a module-level reference-counted connection registry (one Y.Doc + WebSocket per board, shared across components) and useSyncExternalStore with a cached snapshot recomputed only on actual Yjs change events — avoiding both stale UI and infinite render loops. Cross-column dedup handles concurrent offline card moves: when two clients move the same card to different columns, the CRDT merge leaves the card ID in both columns\' order arrays, and the snapshot derivation uses the card\'s canonical columnId (Y.Map LWW) to filter stale entries.',
+      'Access control isn\'t just cosmetic: viewer mutations are blocked at the WebSocket protocol level. The server wraps the ws.on(\'message\') handler to intercept Yjs binary protocol frames, inspecting the message category byte and sync sub-type byte, dropping mutation messages (SyncStep2, Update) while allowing read messages (SyncStep1) and awareness updates to pass through. This makes it impossible for even a compromised client to tamper with the board.',
+      'The architecture uses a hybrid REST + CRDT approach: columns are created via REST (persisted in Postgres immediately) and seeded into the Yjs doc on WebSocket connection, while cards, card ordering, and comments are managed purely through Yjs for real-time sync. Idempotent server-side seeding uses per-room promise-based locks to prevent parallel seed races, and ID-set dedup ensures no duplicate Y.Array entries.',
+    ],
+    challenges: 'Bridging Yjs\'s mutable CRDT with React\'s immutable state model required a custom useSyncExternalStore-based hook with reference-counted connections. Concurrent offline card moves caused duplicates across columns — solved by canonical columnId-based dedup in snapshot derivation. Server-side RBAC at the binary protocol level required parsing raw Yjs WebSocket frames to distinguish mutation messages from sync messages. Parallel WebSocket seeding from Postgres caused duplicate entries — solved with per-room promise-based locks and ID-set deduplication.',
+    architectureGraph: [
+      {
+        label: 'Frontend',
+        color: '#38bdf8',
+        icon: '🖥️',
+        nodes: [
+          { name: 'React SPA', sub: 'Vite + TypeScript' },
+          { name: 'useYjsBoard Hook', sub: 'useSyncExternalStore' },
+          { name: 'dnd-kit', sub: 'Drag & Drop' },
+          { name: 'y-indexeddb', sub: 'Offline Persistence' },
+        ],
+        connector: 'solid',
+      },
+      {
+        label: 'Real-Time Sync',
+        color: '#a78bfa',
+        icon: '🔄',
+        nodes: [
+          { name: 'Yjs Y.Doc', sub: 'CRDT State' },
+          { name: 'y-websocket', sub: 'Sync Protocol' },
+          { name: 'Awareness', sub: 'Presence & Cursors' },
+        ],
+        connector: 'solid',
+      },
+      {
+        label: 'Backend',
+        color: '#34d399',
+        icon: '⚙️',
+        nodes: [
+          { name: 'Express REST API', sub: 'Port 4000' },
+          { name: 'Yjs WS Server', sub: 'Port 4001 · RBAC Filter' },
+          { name: 'JWT Auth', sub: 'bcrypt' },
+        ],
+        connector: 'solid',
+      },
+      {
+        label: 'Data Layer',
+        color: '#fbbf24',
+        icon: '🗄️',
+        nodes: [
+          { name: 'PostgreSQL', sub: 'Neon' },
+          { name: 'IndexedDB', sub: 'Client-Side Persistence' },
+        ],
+      },
+    ],
+    milestones: 'Add real-time cursor positions on the board canvas. Implement card labels and color-coded priority tags. Add board activity feed with audit log. Build a mobile-responsive view with touch-optimized drag-and-drop. Add file attachments to cards with S3-backed storage. Implement board templates for common workflows. Add Markdown support in card descriptions and comments.',
+  },
   'TruthScan – AI Misinformation Detector': {
     title: 'TruthScan — AI-Powered Misinformation Detection',
     paragraphs: [

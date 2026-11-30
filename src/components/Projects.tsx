@@ -20,10 +20,13 @@ type Project = (typeof projects)[0];
 type RGB = { r: number; g: number; b: number };
 
 // ─── Dominant-color sampler ────────────────────────────────────────────────────
+const EMERALD_GLOW: RGB = { r: 16, g: 185, b: 129 }; // site theme primary emerald
+
 // Draws the image onto a tiny canvas and averages all non-dark pixels.
-function sampleDominantColor(src: string): Promise<RGB> {
+function sampleDominantColor(src?: string): Promise<RGB> {
+  if (!src) return Promise.resolve(EMERALD_GLOW);
   return new Promise((resolve) => {
-    const fallback: RGB = { r: 16, g: 185, b: 129 }; // emerald default
+    const fallback: RGB = EMERALD_GLOW;
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
@@ -97,6 +100,122 @@ function getTransform(offset: number, cardW: number) {
   };
 }
 
+// ─── Fallback cover for projects without a screenshot ─────────────────────────
+const ProjectFallbackCover = ({
+  project,
+  zoomed = false,
+  modal = false,
+}: {
+  project: Project;
+  zoomed?: boolean;
+  modal?: boolean;
+}) => {
+  const shortTitle = project.title.split('–')[0].split('—')[0].split(':')[0].trim();
+  const primaryStack = project.tags.slice(0, 3).join(' · ');
+
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        position: 'relative',
+        overflow: 'hidden',
+        background: 'linear-gradient(145deg, #070d0a 0%, #0b120f 55%, #070a09 100%)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: modal ? '24px' : '16px',
+        transform: zoomed ? 'scale(1.06)' : 'scale(1)',
+        transition: 'transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+      }}
+    >
+      {/* Subtle architectural grid */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage:
+            'linear-gradient(rgba(16, 185, 129, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 185, 129, 0.06) 1px, transparent 1px)',
+          backgroundSize: modal ? '28px 28px' : '22px 22px',
+          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 45%, black 35%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 80% 75% at 50% 45%, black 35%, transparent 100%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Soft emerald ambient radial glow */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.025) 45%, transparent 72%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Centered minimal emblem & title */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          textAlign: 'center',
+          gap: modal ? '10px' : '7px',
+        }}
+      >
+        <div
+          style={{
+            width: modal ? '42px' : '34px',
+            height: modal ? '42px' : '34px',
+            borderRadius: '10px',
+            background: 'rgba(16, 185, 129, 0.1)',
+            border: '1px solid rgba(16, 185, 129, 0.25)',
+            boxShadow: '0 0 14px rgba(16, 185, 129, 0.1)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#34d399',
+          }}
+        >
+          <Terminal size={modal ? 18 : 15} />
+        </div>
+
+        <span
+          style={{
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontSize: modal ? 'clamp(1.1rem, 2.4vw, 1.45rem)' : '0.98rem',
+            fontWeight: 700,
+            letterSpacing: '-0.02em',
+            color: '#ecfdf5',
+            textShadow: '0 2px 10px rgba(16, 185, 129, 0.12)',
+            maxWidth: '90%',
+          }}
+        >
+          {shortTitle}
+        </span>
+
+        {primaryStack && (
+          <span
+            style={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: modal ? '0.7rem' : '0.62rem',
+              letterSpacing: '0.06em',
+              color: 'rgba(52, 211, 153, 0.78)',
+              textTransform: 'uppercase',
+            }}
+          >
+            {primaryStack}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
+
 // ─── CarouselCard ──────────────────────────────────────────────────────────────
 const CarouselCard = memo(({
   project, offset, cardW, glowColor, onClick,
@@ -111,8 +230,10 @@ const CarouselCard = memo(({
   const isActive = offset === 0;
   const isNetScope = project.title.includes('NetScope');
   const [hovered, setHovered] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const hoverScale = isActive && hovered ? 1.025 : scale;
   const gc = rgbStr(glowColor);
+  const hasImage = Boolean(project.image) && !imgError;
 
   const wrapStyle: CSSProperties = {
     position: 'absolute',
@@ -140,10 +261,10 @@ const CarouselCard = memo(({
     backdropFilter: isActive ? 'blur(24px)' : 'none',
     WebkitBackdropFilter: isActive ? 'blur(24px)' : 'none',
     border: isActive
-      ? `1.5px solid rgba(${isNetScope ? '148,163,184' : gc}, ${isNetScope ? '0.2' : '0.7'})`
+      ? `1.5px solid rgba(${isNetScope ? '148,163,184' : gc}, ${isNetScope ? '0.2' : '0.45'})`
       : '1.5px solid hsl(var(--border))',
     boxShadow: isActive
-      ? (isNetScope ? '0 20px 60px rgba(0,0,0,0.5)' : `0 0 0 1px rgba(${gc},0.1), 0 20px 60px rgba(0,0,0,0.18), 0 0 80px rgba(${gc},0.25), 0 0 160px rgba(${gc},0.1)`)
+      ? (isNetScope ? '0 20px 60px rgba(0,0,0,0.5)' : `0 0 0 1px rgba(${gc},0.08), 0 20px 60px rgba(0,0,0,0.22), 0 0 50px rgba(${gc},0.14), 0 0 100px rgba(${gc},0.05)`)
       : '0 4px 24px rgba(0,0,0,0.08)',
     transition: 'border-color 0.8s ease, box-shadow 0.8s ease',
     backfaceVisibility: 'hidden',
@@ -173,16 +294,21 @@ const CarouselCard = memo(({
 
         {/* Thumbnail */}
         <div style={{ position: 'relative', overflow: 'hidden', aspectRatio: '16/9', background: (project as any).imageBg ?? 'transparent' }}>
-          <img
-            src={project.image}
-            alt={project.title}
-            style={{
-              width: '100%', height: '100%', objectFit: (project as any).imageFit ?? 'cover', display: 'block',
-              objectPosition: 'center',
-              transform: isActive && hovered ? 'scale(1.06)' : 'scale(1)',
-              transition: 'transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-            }}
-          />
+          {hasImage ? (
+            <img
+              src={project.image}
+              alt={project.title}
+              onError={() => setImgError(true)}
+              style={{
+                width: '100%', height: '100%', objectFit: (project as any).imageFit ?? 'cover', display: 'block',
+                objectPosition: 'center',
+                transform: isActive && hovered ? 'scale(1.06)' : 'scale(1)',
+                transition: 'transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+              }}
+            />
+          ) : (
+            <ProjectFallbackCover project={project} zoomed={isActive && hovered} />
+          )}
           {/* Scrim */}
           <div
             style={{
@@ -195,7 +321,7 @@ const CarouselCard = memo(({
             <div
               style={{
                 position: 'absolute', inset: 0,
-                background: `radial-gradient(circle at bottom, rgba(${gc},0.12) 0%, transparent 70%)`,
+                background: `radial-gradient(circle at bottom, rgba(${gc},0.07) 0%, transparent 70%)`,
                 transition: 'background 0.8s ease',
                 pointerEvents: 'none',
               }}
@@ -306,10 +432,10 @@ const GhButton = ({ href, glowColor, active }: { href: string; glowColor: RGB; a
 const VisitButton = ({ href, glowColor }: { href: string; glowColor: RGB }) => {
   const [hov, setHov] = useState(false);
   const { r, g, b } = glowColor;
-  // Lighten slightly on hover
-  const lr = Math.min(255, r + 30);
-  const lg = Math.min(255, g + 30);
-  const lb = Math.min(255, b + 30);
+  // Lighten gently on hover
+  const lr = Math.min(255, r + 12);
+  const lg = Math.min(255, g + 12);
+  const lb = Math.min(255, b + 12);
   return (
     <a
       href={href} target="_blank" rel="noopener noreferrer"
@@ -319,13 +445,13 @@ const VisitButton = ({ href, glowColor }: { href: string; glowColor: RGB }) => {
         display: 'flex', alignItems: 'center', gap: '6px',
         padding: '8px 18px', borderRadius: '20px',
         background: hov
-          ? `linear-gradient(135deg, rgb(${lr},${lg},${lb}), rgb(${Math.min(255, r + 50)},${Math.min(255, g + 50)},${Math.min(255, b + 50)}))`
-          : `linear-gradient(135deg, rgb(${r},${g},${b}), rgb(${Math.min(255, r + 20)},${Math.min(255, g + 20)},${Math.min(255, b + 20)}))`,
+          ? `linear-gradient(135deg, rgb(${lr},${lg},${lb}), rgb(${Math.min(255, r + 22)},${Math.min(255, g + 22)},${Math.min(255, b + 22)}))`
+          : `linear-gradient(135deg, rgb(${r},${g},${b}), rgb(${Math.min(255, r + 15)},${Math.min(255, g + 15)},${Math.min(255, b + 15)}))`,
         color: '#fff', fontSize: '0.76rem', fontWeight: 600,
         textDecoration: 'none', letterSpacing: '0.03em',
-        transition: 'all 0.4s ease',
-        transform: hov ? 'translateY(-2px)' : 'translateY(0)',
-        boxShadow: hov ? `0 8px 24px rgba(${r},${g},${b},0.5)` : `0 2px 8px rgba(${r},${g},${b},0.2)`,
+        transition: 'all 0.3s ease',
+        transform: hov ? 'translateY(-1px)' : 'translateY(0)',
+        boxShadow: hov ? `0 4px 12px rgba(${r},${g},${b},0.22)` : `0 2px 6px rgba(${r},${g},${b},0.12)`,
         flexShrink: 0,
       }}
     >
@@ -426,12 +552,14 @@ export default function Projects() {
   // Preload all colors on mount
   useEffect(() => {
     projects.forEach((p) => {
-      if (!colorCache.current[p.image]) {
-        sampleDominantColor(p.image).then((color) => {
-          colorCache.current[p.image] = color;
+      const img = p.image;
+      if (!img) return;
+      if (!colorCache.current[img]) {
+        sampleDominantColor(img).then((color) => {
+          colorCache.current[img] = color;
           // Update if this is the current active card
           setActiveIndex((cur) => {
-            if (projects[cur].image === p.image) setGlowColor(color);
+            if (projects[cur].image === img) setGlowColor(color);
             return cur;
           });
         });
@@ -442,6 +570,11 @@ export default function Projects() {
   // Update glow color whenever active index changes
   useEffect(() => {
     const img = projects[activeIndex].image;
+    if (!img) {
+      setPrevGlowColor(glowColor);
+      setGlowColor(EMERALD_GLOW);
+      return;
+    }
     if (colorCache.current[img]) {
       setPrevGlowColor(glowColor);
       setGlowColor(colorCache.current[img]);
@@ -553,7 +686,7 @@ export default function Projects() {
       <div
         style={{
           position: 'absolute', inset: 0,
-          background: `radial-gradient(ellipse 75% 55% at 50% 40%, rgba(${gc},0.12) 0%, transparent 65%)`,
+          background: `radial-gradient(ellipse 75% 55% at 50% 40%, rgba(${gc},0.06) 0%, transparent 65%)`,
           transition: 'background 1s ease',
           pointerEvents: 'none',
         }}
@@ -563,7 +696,7 @@ export default function Projects() {
         style={{
           position: 'absolute',
           width: '700px', height: '700px', borderRadius: '50%',
-          background: `radial-gradient(circle, rgba(${gc},0.07) 0%, transparent 70%)`,
+          background: `radial-gradient(circle, rgba(${gc},0.035) 0%, transparent 70%)`,
           top: '50%', left: '50%',
           transform: 'translate(-50%,-50%)',
           filter: 'blur(80px)',
@@ -575,7 +708,7 @@ export default function Projects() {
       <div
         style={{
           position: 'absolute', inset: 0,
-          background: `radial-gradient(ellipse 75% 55% at 50% 40%, rgba(${pgc},0.04) 0%, transparent 65%)`,
+          background: `radial-gradient(ellipse 75% 55% at 50% 40%, rgba(${pgc},0.02) 0%, transparent 65%)`,
           pointerEvents: 'none',
         }}
       />
@@ -889,32 +1022,34 @@ const ArchDiagram = ({ layers, gc }: { layers: ArchLayer[]; gc: string }) => {
         </div>
       ))}
 
-      {/* Legend */}
-      <div
-        style={{
-          marginTop: '14px',
-          paddingTop: '10px',
-          borderTop: '1px solid rgba(255,255,255,0.06)',
-          display: 'flex',
-          gap: '16px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <div style={{ width: '18px', height: '2px', background: `rgb(${gc})` }} />
-          <span style={{ fontSize: '0.64rem', color: '#64748b', fontFamily: "'JetBrains Mono', monospace" }}>always active</span>
+      {/* Legend — only show when there's a dashed connector */}
+      {layers.some(l => l.connector === 'dashed') && (
+        <div
+          style={{
+            marginTop: '14px',
+            paddingTop: '10px',
+            borderTop: '1px solid rgba(255,255,255,0.06)',
+            display: 'flex',
+            gap: '16px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ width: '18px', height: '2px', background: `rgb(${gc})` }} />
+            <span style={{ fontSize: '0.64rem', color: '#64748b', fontFamily: "'JetBrains Mono', monospace" }}>always active</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div
+              style={{
+                width: '18px',
+                height: '2px',
+                background: 'repeating-linear-gradient(to right, #64748b 0px, #64748b 4px, transparent 4px, transparent 8px)',
+              }}
+            />
+            <span style={{ fontSize: '0.64rem', color: '#64748b', fontFamily: "'JetBrains Mono', monospace" }}>api mode only</span>
+          </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <div
-            style={{
-              width: '18px',
-              height: '2px',
-              background: 'repeating-linear-gradient(to right, #64748b 0px, #64748b 4px, transparent 4px, transparent 8px)',
-            }}
-          />
-          <span style={{ fontSize: '0.64rem', color: '#64748b', fontFamily: "'JetBrains Mono', monospace" }}>api mode only</span>
-        </div>
-      </div>
+      )}
     </div>
   );
 };
@@ -1066,8 +1201,10 @@ const ProjectDetailsModal = ({
 }) => {
   const gc = rgbStr(glowColor);
   const [openAccordion, setOpenAccordion] = useState<number>(0); // First section open by default
+  const [imgError, setImgError] = useState(false);
   const outerRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const hasImage = Boolean(project.image) && !imgError;
 
   // Find project details
   const detailsKey = Object.keys(projectDetails).find(key =>
@@ -1297,18 +1434,23 @@ const ProjectDetailsModal = ({
               }}
               className="modal-hero-aspect"
             >
-              <img
-                src={project.image}
-                alt={project.title}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: (project as any).imageFit ?? 'contain',
-                  objectPosition: 'center',
-                  display: 'block',
-                  animation: 'kenBurns 20s ease-in-out infinite alternate',
-                }}
-              />
+              {hasImage ? (
+                <img
+                  src={project.image}
+                  alt={project.title}
+                  onError={() => setImgError(true)}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: (project as any).imageFit ?? 'contain',
+                    objectPosition: 'center',
+                    display: 'block',
+                    animation: 'kenBurns 20s ease-in-out infinite alternate',
+                  }}
+                />
+              ) : (
+                <ProjectFallbackCover project={project} modal />
+              )}
               {/* Scanline overlay (subtler) */}
               <div
                 style={{
@@ -1714,8 +1856,8 @@ const ActionButton = ({
           ? isNetScope
             ? hovered ? 'hsl(230.32deg 31.63% 45%)' : 'hsl(230.32deg 31.63% 38.43%)'
             : hovered
-              ? `linear-gradient(135deg, rgb(${Math.min(255, r + 25)},${Math.min(255, g + 25)},${Math.min(255, b + 25)}), rgb(${Math.min(255, r + 50)},${Math.min(255, g + 50)},${Math.min(255, b + 50)}))`
-              : `linear-gradient(135deg, rgb(${r},${g},${b}), rgb(${Math.min(255, r + 25)},${Math.min(255, g + 25)},${Math.min(255, b + 25)}))`
+              ? `linear-gradient(135deg, rgb(${Math.min(255, r + 12)},${Math.min(255, g + 12)},${Math.min(255, b + 12)}), rgb(${Math.min(255, r + 22)},${Math.min(255, g + 22)},${Math.min(255, b + 22)}))`
+              : `linear-gradient(135deg, rgb(${r},${g},${b}), rgb(${Math.min(255, r + 15)},${Math.min(255, g + 15)},${Math.min(255, b + 15)}))`
           : hovered
             ? 'rgba(255,255,255,0.08)'
             : 'rgba(255,255,255,0.03)',
@@ -1731,15 +1873,15 @@ const ActionButton = ({
         letterSpacing: '0.025em',
         fontFamily: "'Plus Jakarta Sans', sans-serif",
         transition: 'all 0.3s ease',
-        transform: hovered ? 'translateY(-2px)' : 'translateY(0)',
+        transform: hovered ? 'translateY(-1px)' : 'translateY(0)',
         boxShadow: isFilled
           ? isNetScope
             ? hovered ? '0 4px 12px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.2)'
             : hovered
-              ? `0 8px 28px rgba(${gc}, 0.45)`
-              : `0 4px 16px rgba(${gc}, 0.2)`
+              ? `0 5px 14px rgba(${gc}, 0.22)`
+              : `0 2px 8px rgba(${gc}, 0.12)`
           : hovered
-            ? `0 4px 16px rgba(${gc}, 0.12)`
+            ? `0 4px 12px rgba(${gc}, 0.08)`
             : 'none',
         flexShrink: 0,
       }}

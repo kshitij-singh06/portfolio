@@ -50,6 +50,17 @@ export const navItems = [
 
 export const projects = [
     {
+        title: 'Kanban Sync: Real Time Collaborative Board',
+        shortDescription: 'Live multi-user Kanban board with CRDT sync, offline first editing, and server-enforced role-based access control.',
+        description:
+            'A real-time collaborative Kanban board where edits, card drags, and comments sync instantly across every connected client via Yjs CRDTs over WebSockets. Fully functional offline with IndexedDB persistence and seamless CRDT merge on reconnect. Viewer mutations are blocked at the WebSocket protocol level by inspecting raw Yjs binary frames — even a compromised client cannot tamper with the board. Features drag-and-drop with dnd-kit, card detail modals with threaded comments, inline editing, presence indicators, and token-based invite links with role assignment.',
+        tags: ['React', 'TypeScript', 'Yjs', 'WebSocket', 'PostgreSQL', 'Node.js'],
+        github: 'https://github.com/kshitij-singh06/kanban',
+        featured: true,
+        liveDemo: 'https://crdt-kanban-frontend.vercel.app',
+        image: '/kanban.webp'
+    },
+    {
         title: 'IntelX – Cybersecurity Intelligence Platform',
         shortDescription: 'Unified OSINT platform with 5 integrated security tools for rapid attack surface discovery.',
         description:
@@ -80,7 +91,6 @@ export const projects = [
         github: 'https://github.com/kshitij-singh06/E-commerce',
         liveDemo: 'https://e-commerce-woad-tau.vercel.app/',
         featured: false,
-        image: 'https://placehold.co/800x450/0f172a/818cf8?text=E-Commerce'
     },
 
     {
@@ -92,7 +102,6 @@ export const projects = [
         github: 'https://github.com/kshitij-singh06/Secure-wipe',
         liveDemo: 'https://secure-wipe.pages.dev/',
         featured: false,
-        image: 'https://placehold.co/800x450/0f172a/a78bfa?text=SecureWipe'
     },
 
 
@@ -125,7 +134,6 @@ export const projects = [
         github: 'https://github.com/kshitij-singh06/handwritten-digit-predictor',
         liveDemo: 'https://kshitij-singh06-digit-predictor-app-j62rol.streamlit.app/',
         featured: false,
-        image: 'https://placehold.co/800x450/0f172a/34d399?text=Digit+Recognizer'
     },
 
     {
@@ -136,7 +144,6 @@ export const projects = [
         tags: ['Node.js', 'Express', 'MongoDB', 'JWT', 'EJS'],
         github: 'https://github.com/kshitij-singh06/short-url',
         featured: false,
-        image: 'https://placehold.co/800x450/0f172a/fb923c?text=URL+Shortener'
     },
     {
         title: 'TruthScan – AI Misinformation Detector',
