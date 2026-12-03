@@ -45,6 +45,7 @@ export const navItems = [
     { label: 'About', id: 'about' },
     { label: 'Projects', id: 'projects' },
     { label: 'Skills', id: 'skills' },
+    { label: 'Certifications', id: 'certifications' },
     { label: 'Contact', id: 'contact' },
 ];
 
@@ -169,3 +170,4 @@ export const floatingIcons = [
 ];
 
 export * from './projectDetails';
+export * from './certifications';

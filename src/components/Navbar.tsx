@@ -1,4 +1,4 @@
-import { Home, User, Zap, FolderOpen, Mail, Menu, X } from 'lucide-react';
+import { Home, User, Zap, FolderOpen, Award, Mail, Menu, X } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { navItems } from '../data';
 import type { LucideIcon } from 'lucide-react';
@@ -12,6 +12,7 @@ const sectionIcons: Record<string, LucideIcon> = {
   about: User,
   skills: Zap,
   projects: FolderOpen,
+  certifications: Award,
   contact: Mail,
 };
 

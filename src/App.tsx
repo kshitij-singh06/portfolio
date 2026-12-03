@@ -8,6 +8,7 @@ import Navbar from './components/Navbar';
 const About = lazy(() => import('./components/About'));
 const Projects = lazy(() => import('./components/Projects'));
 const Skills = lazy(() => import('./components/Skills'));
+const Certifications = lazy(() => import('./components/Certifications'));
 const Contact = lazy(() => import('./components/Contact'));
 
 function MainPage() {
@@ -35,6 +36,7 @@ function MainPage() {
         <About />
         <Projects />
         <Skills />
+        <Certifications />
         <Contact />
       </Suspense>
       <Analytics />
